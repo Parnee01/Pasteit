@@ -82,27 +82,75 @@ detach_disk() {
     done
 }
 
-# The disk image: the app, a shortcut to Applications to drag it onto, and the logo as the icon of the disk it mounts as (the
-# generic drive otherwise). The disk is made writable first because its "has a custom icon" flag can only be set on a mounted
-# disk, then compressed into the final image.
+# The disk image holds exactly two things: Pasteit and a shortcut to Applications to drag it onto, side by side in a window
+# laid out as an installer. Nothing else is on it (no background picture, no disk icon, no log folder), so even a Mac that shows
+# hidden files sees only those two. The layout is the .DS_Store Finder writes, which Finder never shows. The disk is made writable
+# first, mounted where Finder sees it so Finder can lay out its window, then compressed into the final image. Finder asks once
+# for permission to be controlled.
 make_dmg() {
-    local stage="$out/dmg" rw="$out/Pasteit-rw.dmg" mount="$out/mount"
-    rm -rf "$stage" "$dmg" "$rw" "$mount"
-    mkdir -p "$stage" "$mount"
+    # The writable disk is made in a fixed folder of its own: Finder's layout can record where the disk image file was, and a path
+    # inside this project would carry the builder's user name into every download.
+    local stage="$out/dmg" rwDir=/tmp/pasteit-dmg rw=/tmp/pasteit-dmg/Pasteit.dmg mount volume
+    rm -rf "$stage" "$dmg" "$rwDir"
+    mkdir -p "$rwDir"
+    if [ -e /Volumes/Pasteit ]; then
+        echo "A disk named Pasteit is mounted: eject it first (Finder would lay out that one's window)." >&2
+        exit 1
+    fi
+    mkdir -p "$stage"
     ditto "$app" "$stage/Pasteit.app"
     ln -s /Applications "$stage/Applications"
-    cp Sources/Pasteit/AppIcon.icns "$stage/.VolumeIcon.icns"
-    hdiutil create -volname Pasteit -srcfolder "$stage" -ov -format UDRW "$rw" >/dev/null
-    hdiutil attach "$rw" -nobrowse -noverify -mountpoint "$mount" >/dev/null
+    # Room for the .DS_Store Finder writes: the files plus a few megabytes.
+    hdiutil create -volname Pasteit -srcfolder "$stage" -fs HFS+ -size "$(($(du -sm "$stage" | cut -f1) + 8))m" -ov -format UDRW "$rw" >/dev/null
+    mount=$(hdiutil attach "$rw" -noverify -noautoopen | awk -F'\t' '/\/Volumes\// { print $NF; exit }')
+    [ -n "$mount" ] || { echo "The disk image did not mount." >&2; exit 1; }
     disk_mounted="$mount"
-    # Finder keeps a folder's flags in bytes 8-9 of its FinderInfo; 0x0400 is "use my own icon" (what SetFile -a C sets).
-    if ! xattr -wx com.apple.FinderInfo "$(printf '%016d0400%044d' 0 0)" "$mount"; then
-        echo "Could not give the disk its icon." >&2
-        exit 1 # the EXIT trap unmounts it
+    volume=$(basename "$mount")
+    # The window: no toolbar or status bar, big icons, Pasteit on the left and Applications on the right. The window keeps the
+    # system's own colour, so it looks right in light and dark mode.
+    if ! osascript - "$volume" >/dev/null <<'APPLESCRIPT'
+on run argv
+    set volumeName to item 1 of argv
+    tell application "Finder"
+        tell disk volumeName
+            open
+            set current view of container window to icon view
+            set toolbar visible of container window to false
+            set statusbar visible of container window to false
+            set the bounds of container window to {200, 120, 760, 470}
+            set viewOptions to the icon view options of container window
+            set arrangement of viewOptions to not arranged
+            set icon size of viewOptions to 128
+            set text size of viewOptions to 13
+            set position of item "Pasteit.app" of container window to {140, 160}
+            set position of item "Applications" of container window to {420, 160}
+            close
+            open
+            delay 1
+            close
+        end tell
+    end tell
+end run
+APPLESCRIPT
+    then
+        echo "Finder could not lay out the disk's window (allow this app to control Finder in System Settings › Privacy & Security › Automation)." >&2
+        exit 1
     fi
+    sleep 1 # Finder writes .DS_Store a moment after the window closes
+    [ -f "$mount/.DS_Store" ] || { echo "Finder did not save the window's layout." >&2; exit 1; }
+    if strings -a "$mount/.DS_Store" | grep -q -F "$HOME"; then
+        echo "Finder's layout records a path inside $HOME; not releasing it." >&2
+        exit 1
+    fi
+    rm -rf "$mount/.fseventsd" # a log macOS keeps of a writable disk: nothing a person should see in the window
     cleanup_disk
     hdiutil convert "$rw" -format UDZO -o "$dmg" >/dev/null
-    rm -rf "$stage" "$rw" "$mount"
+    rm -rf "$stage" "$rwDir"
+    # Nothing of this Mac's user folder may be inside: the image is checked before it is signed.
+    if strings -a "$dmg" | grep -q -F "$HOME"; then
+        echo "The disk image holds a path inside $HOME; not releasing it." >&2
+        exit 1
+    fi
 }
 
 # The logo as the icon of Pasteit.dmg itself, as Finder shows the file (it is kept in the file's extended attributes, so it is
