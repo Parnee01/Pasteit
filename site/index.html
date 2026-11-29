@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>try { const t = localStorage.getItem('pasteit-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {} // the choice made with the sun/moon button, kept</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasteit: everything you copy, one key away</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2221%22 height=%2221%22 rx=%225.5%22 fill=%22%23f2b705%22/%3E%3Cpath d=%22M16.4 11.6l-4.6 4.6a2.6 2.6 0 0 1-3.7-3.7l4.6-4.6a1.7 1.7 0 0 1 2.5 2.5l-4.6 4.5a.9.9 0 0 1-1.2-1.2l4-4%22 fill=%22none%22 stroke=%22%2317150e%22 stroke-width=%221.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<meta name="description" content="Pasteit keeps everything you copy on your Mac and types your snippets anywhere. Search it, pin it, paste it with a key. Free and open source, and nothing leaves your Mac.">
+<style>
+  :root {
+    --paper: #fbfaf6; --panel: #f4f1e6; --line: #e7e3d3; --ink: #17150e; --ink-2: #45402f; --muted: #767059;
+    --sun: #f2b705; --sun-ink: #946500;
+    --slope: linear-gradient(162deg, #eead00 0%, #f3bd0b 28%, #f7cb35 56%, #fbdc6b 82%, #fff0b0 100%);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --paper: #100f0b; --panel: #1a1810; --line: #2b2818; --ink: #f5f3ea; --ink-2: #d2cdb8; --muted: #968f74;
+    --sun: #ffd24a; --sun-ink: #ffd24a;
+    color-scheme: dark;
+  } }
+  :root[data-theme="dark"] {
+    --paper: #100f0b; --panel: #1a1810; --line: #2b2818; --ink: #f5f3ea; --ink-2: #d2cdb8; --muted: #968f74;
+    --sun: #ffd24a; --sun-ink: #ffd24a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; overscroll-behavior: none; }
+  body { margin: 0; overscroll-behavior: none; overflow-x: clip; background: var(--paper); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding-inline: 28px; }
+  h1, h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif; }
+  ::selection { background: color-mix(in srgb, #f7c948 56%, var(--paper)); color: inherit; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) ::selection { background: color-mix(in srgb, #f7c948 50%, var(--paper)); } }
+  :root[data-theme="dark"] ::selection { background: color-mix(in srgb, #f7c948 50%, var(--paper)); }
+  .hero h1 span { display: block; width: fit-content; }
+
+  /* Navigation */
+  .nav { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .nav.scrolled { border-bottom-color: var(--line); }
+  .nav .wrap { display: flex; align-items: center; gap: 30px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 19px; letter-spacing: -.02em; text-decoration: none; }
+  .nav nav { display: flex; gap: 26px; font-size: 15px; color: var(--ink-2); }
+  .nav nav a { text-decoration: none; }
+  .nav nav a:hover { color: var(--ink); }
+  .nav .end { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .theme { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 999px; font: 600 15px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; border: 0; }
+  .button.solid { background: var(--ink); color: var(--paper); }
+  .button.solid:hover { background: color-mix(in srgb, var(--ink) 82%, var(--sun)); }
+  .button.plain { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .button.plain:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
+  .nav .button { height: 38px; padding: 0 18px; font-size: 14px; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; padding-block: 72px 64px; overflow: clip; }
+  .hero h1 { font-size: clamp(46px, 6vw, 76px); line-height: .95; letter-spacing: -.05em; font-weight: 700; margin: 0 0 26px; }
+  .hero p { font-size: 21px; line-height: 1.45; color: var(--ink-2); max-width: 34em; margin: 0 0 30px; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .hero small { display: block; margin-top: 18px; color: var(--muted); font-size: 14px; }
+
+  /* The Mac on the page: its desktop follows the page's light or dark look, as macOS would */
+  :root { --desk: radial-gradient(60% 70% at 84% 14%, #fffbe2b0, transparent 70%), radial-gradient(55% 65% at 10% 92%, #ffe7a88c, transparent 70%), linear-gradient(122deg, #fff7d9, #ffeaa3 26%, #f9d56f 52%, #efbd4a 76%, #d9a23a);
+          --mb-ink: rgba(0, 0, 0, .86); --mb-scrim: rgba(255, 255, 255, .24);
+          --w-bg: #fff; --w-bar: #f6f4ec; --w-side: #f7f5ee; --w-line: #e7e3d3; --w-block: #ddd8c4; --w-soft: #f0ecdd; --w-text: #1d1b12; --w-shadow: rgba(70, 48, 0, .22); --w-edge: rgba(0, 0, 0, .1); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+          --desk: radial-gradient(60% 70% at 84% 14%, #e3b24a59, transparent 70%), radial-gradient(55% 65% at 10% 92%, #5a3c1080, transparent 70%), linear-gradient(122deg, #15110a, #3a2d10 26%, #7a5a14 52%, #b58a22 76%, #e0b23e);
+          --mb-ink: #fff; --mb-scrim: rgba(0, 0, 0, .18);
+          --w-bg: #1f1e19; --w-bar: #2a2822; --w-side: #25231e; --w-line: #38352b; --w-block: #4a4635; --w-soft: #302d25; --w-text: #ece8d8; --w-shadow: rgba(0, 0, 0, .55); --w-edge: rgba(255, 255, 255, .09); } }
+  :root[data-theme="dark"] {
+          --desk: radial-gradient(60% 70% at 84% 14%, #e3b24a59, transparent 70%), radial-gradient(55% 65% at 10% 92%, #5a3c1080, transparent 70%), linear-gradient(122deg, #15110a, #3a2d10 26%, #7a5a14 52%, #b58a22 76%, #e0b23e);
+          --mb-ink: #fff; --mb-scrim: rgba(0, 0, 0, .18);
+          --w-bg: #1f1e19; --w-bar: #2a2822; --w-side: #25231e; --w-line: #38352b; --w-block: #4a4635; --w-soft: #302d25; --w-text: #ece8d8; --w-shadow: rgba(0, 0, 0, .55); --w-edge: rgba(255, 255, 255, .09); }
+
+  .mac { width: 100%; max-width: 1100px; container-type: inline-size; }
+  .lid { padding: 1.2cqw 1.2cqw 1.5cqw; background: #070708; border-radius: 2.7cqw 2.7cqw 1.2cqw 1.2cqw; box-shadow: 0 0 0 .14cqw #4a4b51, 0 0 0 .28cqw #18181b, 0 3cqw 6cqw rgba(80, 52, 0, .4); }
+  .screen { position: relative; aspect-ratio: 1512 / 982; border-radius: 1.5cqw 1.5cqw .4cqw .4cqw; overflow: hidden; container-type: inline-size; background: var(--desk); user-select: none; }
+  .base { position: relative; height: 1.6cqw; margin: 0 -5.2%; border-radius: 0 0 1.8cqw 1.8cqw / 0 0 1.2cqw 1.2cqw; background: linear-gradient(#f1f2f4 0 10%, #cfd2d7 32%, #a4a8af); box-shadow: 0 1.6cqw 2.4cqw rgba(80, 52, 0, .34); }
+  .base::before { content: ""; position: absolute; left: 50%; top: 0; width: 15%; height: 46%; transform: translateX(-50%); border-radius: 0 0 1.1cqw 1.1cqw; background: linear-gradient(#a7abb2, #ced1d6); }
+  .desktop { position: absolute; inset: 0; --pt: calc(100cqw / 1100); font-size: calc(13 * var(--pt)); color: var(--w-text); }
+  .notch { position: absolute; z-index: 60; top: 0; left: 50%; width: calc(196 * var(--pt)); height: calc(32 * var(--pt)); transform: translateX(-50%); background: #070708; border-radius: 0 0 calc(13 * var(--pt)) calc(13 * var(--pt)); }
+  .menubar { position: absolute; z-index: 50; inset: 0 0 auto 0; height: calc(37 * var(--pt)); display: flex; align-items: center; padding-inline: calc(12 * var(--pt)); background: var(--mb-scrim); color: var(--mb-ink); font-size: calc(16 * var(--pt)); white-space: nowrap; }
+  .menubar > span { padding: 0 calc(11 * var(--pt)); }
+  .menubar .app { font-weight: 700; }
+  .menubar .tray { margin-left: auto; display: flex; align-items: center; gap: calc(14 * var(--pt)); padding-right: calc(10 * var(--pt)); }
+  .menubar .clipicon { display: grid; place-items: center; height: calc(26 * var(--pt)); padding: 0 calc(8 * var(--pt)); border-radius: calc(8 * var(--pt)); background: rgba(255, 255, 255, .32); }
+  .menubar .clipicon svg { width: calc(18 * var(--pt)); height: calc(18 * var(--pt)); }
+  .w { position: absolute; overflow: hidden; border-radius: calc(14 * var(--pt)); background: var(--w-bg); box-shadow: 0 calc(5 * var(--pt)) calc(20 * var(--pt)) var(--w-shadow), 0 0 0 1px var(--w-edge); display: flex; }
+  .lights { position: absolute; z-index: 2; left: calc(18 * var(--pt)); top: calc(17 * var(--pt)); display: flex; gap: calc(8 * var(--pt)); }
+  .lights i { width: calc(12 * var(--pt)); height: calc(12 * var(--pt)); border-radius: 50%; background: #ff5f57; }
+  .lights i + i { background: #febc2e; } .lights i + i + i { background: #28c840; }
+
+  kbd { font: 600 14px/1 -apple-system, BlinkMacSystemFont, sans-serif; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line); color: var(--ink); }
+
+  /* Sections */
+  section.block { padding: 110px 0; }
+  .block h2 { font-size: clamp(36px, 4.6vw, 56px); line-height: 1.02; letter-spacing: -.045em; margin: 0 0 20px; max-width: 13ch; text-wrap: balance; }
+  .block p.lead { font-size: 19px; color: var(--ink-2); max-width: 32em; margin: 0 0 18px; }
+  .head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 44px; }
+  .head p.lead { margin: 0 0 6px; }
+
+  /* Pictures of Pasteit's own panels, drawn by its own code; the dark ones show in dark mode */
+  .shot { margin: 0; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 28px 70px rgba(70, 48, 0, .16); }
+  .dk { display: none !important; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lt { display: none !important; } :root:not([data-theme="light"]) .dk { display: block !important; } }
+  :root[data-theme="dark"] .lt { display: none !important; }
+  :root[data-theme="dark"] .dk { display: block !important; }
+
+  /* Features, one at a time: a picture and what it does */
+  .tour { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; align-items: center; padding: 64px 0; }
+  .head + .tour { padding-top: 0; }
+  .tour.flip { grid-template-columns: 1fr 1.4fr; }
+  .tour.flip .shot, .tour.flip .pmenu { order: 2; }
+  .tour.tall { grid-template-columns: 1fr 1fr; }
+  .tour.tall .shot { max-width: 440px; justify-self: center; }
+  .tour h3 { font-size: clamp(26px, 2.6vw, 32px); line-height: 1.12; letter-spacing: -.03em; margin: 0 0 14px; }
+  .tour p { font-size: 17px; color: var(--ink-2); margin: 0 0 12px; max-width: 30em; }
+  .tour p.how { font-size: 15px; color: var(--muted); }
+  .tour p kbd { min-width: 22px; height: 22px; padding: 0 5px; font-size: 12px; border-radius: 6px; }
+  /* The tray pictures are wide: they get the whole width, with their words above */
+  .tour.wide { grid-template-columns: 1fr; gap: 26px; }
+  .tour.wide > div { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); column-gap: 56px; align-items: start; }
+  .tour.wide > div h3 { grid-row: 1 / span 3; margin: 0; }
+  .tour.wide > div p { max-width: none; }
+  .tour.wide .shot { order: 2; }
+  @media (max-width: 860px) { .tour.wide > div { grid-template-columns: 1fr; } .tour.wide > div h3 { grid-row: auto; margin-bottom: 12px; } .tour.wide .shot { order: 0; } }
+
+  /* "Paste as…", drawn in the page: the menu with what each change would give */
+  .pmenu { justify-self: center; width: min(100%, 420px); padding: 7px; border-radius: 16px; background: color-mix(in srgb, var(--panel) 92%, var(--paper)); box-shadow: 0 0 0 1px var(--line), 0 28px 60px -20px rgba(70, 48, 0, .35); font-size: 14.5px; }
+  .pmenu .row { display: flex; align-items: baseline; gap: 14px; padding: 6px 12px; border-radius: 9px; }
+  .pmenu .row b { font-weight: 500; white-space: nowrap; }
+  .pmenu .row em { margin-left: auto; font-style: normal; font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmenu .row.on { background: var(--sun); color: #17150e; }
+  .pmenu .row.on em { color: rgba(23, 21, 14, .72); }
+  .pmenu .row.off { color: var(--muted); }
+  .pmenu .group { display: flex; justify-content: space-between; padding: 6px 12px; color: var(--ink-2); }
+  .pmenu .group::after { content: "›"; color: var(--muted); }
+  .pmenu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 8px; }
+  .pmenu .head2 { padding: 6px 12px 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+  /* The rest of the features: a plain list, not cards */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 48px; }
+  .features > div { display: grid; grid-template-columns: 36px 1fr; gap: 16px; padding: 22px 0; }
+  .features svg { width: 28px; height: 28px; color: var(--sun-ink); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .features h3 { font-size: 18px; margin: 2px 0 4px; letter-spacing: -.01em; }
+  .features p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  /* Keys */
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 34px; }
+  .keys h3 { font-size: 16px; margin: 0 0 6px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .keys .r { display: flex; align-items: center; gap: 14px; padding: 9px 14px; margin-top: 8px; border-radius: 12px; background: var(--panel); color: var(--ink-2); }
+  .keys .r span:first-child { display: inline-flex; gap: 4px; min-width: 116px; }
+  .keys .r b { font-weight: 500; color: var(--ink); }
+
+  /* Compare */
+  .tablewrap { overflow-x: auto; margin-top: 30px; border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+  table.compare { width: 100%; border-collapse: collapse; font-size: 15.5px; min-width: 760px; }
+  .compare th, .compare td { padding: 14px 18px; text-align: left; vertical-align: top; }
+  .compare tbody tr:nth-child(even) td:not(:nth-child(2)) { background: color-mix(in srgb, var(--panel) 65%, transparent); }
+  .compare thead th { font-size: 14px; color: var(--muted); font-weight: 600; background: var(--panel); }
+  .compare thead th:nth-child(2) { color: var(--ink); background: color-mix(in srgb, var(--sun) 26%, var(--panel)); }
+  .compare td:first-child { font-weight: 600; width: 22%; }
+  .compare td:nth-child(2) { background: color-mix(in srgb, var(--sun) 12%, transparent); }
+  .compare .yes { color: var(--sun-ink); font-weight: 700; }
+  .compare .no { color: var(--muted); }
+  .fine { margin: 14px 4px 0; font-size: 13.5px; color: var(--muted); max-width: 70ch; }
+
+  /* Privacy */
+  .grid2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 34px; }
+  .grid2 > div { padding: 26px; border-radius: 20px; background: var(--panel); }
+  .grid2 h3 { font-size: 19px; margin: 0 0 8px; letter-spacing: -.01em; }
+  .grid2 p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+  /* Pricing: the price on one plain line, then what it covers */
+  .priceline { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 30px; margin-top: 34px; }
+  .priceline .amount { font-size: clamp(60px, 8vw, 88px); font-weight: 700; letter-spacing: -.055em; line-height: .9; }
+  .priceline small { font-size: 15px; line-height: 1.35; color: var(--muted); }
+  .priceline .buyend { display: grid; justify-items: stretch; gap: 10px; width: min(100%, 270px); margin-left: auto; text-align: center; }
+  .priceline .button { height: 52px; padding: 0 26px; font-size: 16px; width: 100%; }
+  .button.soon { cursor: default; }
+  .button.soon:hover { background: var(--ink); }
+  .button.soon em { font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; padding: 4px 9px; border-radius: 999px; background: #f2b705; color: #17150e; }
+  .note-soon { margin: 0; font-size: 14px; color: var(--muted); }
+  .covers { margin-top: 44px; display: grid; grid-template-columns: minmax(240px, 1fr) 1.7fr; gap: 40px; align-items: center; padding: 34px; border-radius: 24px; background: var(--panel); }
+  .covers h3 { margin: 0; font-size: 26px; letter-spacing: -.03em; line-height: 1.15; }
+  .covers ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; font-size: 16.5px; color: var(--ink-2); }
+  .covers li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; }
+  .covers li svg { width: 16px; height: 16px; margin-top: 5px; color: var(--sun-ink); }
+
+  /* Questions: the heading on the left, cards on the right; each answer in the format that fits it */
+  .faqwrap { display: grid; grid-template-columns: minmax(220px, 1fr) 1.9fr; gap: 56px; align-items: start; }
+  .faqside { position: sticky; top: 96px; }
+  .faqside .lead a { color: var(--sun-ink); }
+  .faq { display: grid; gap: 12px; }
+  .faq details { border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .2s, background-color .2s; }
+  .faq details:hover { box-shadow: inset 0 0 0 1px var(--line); }
+  .faq details[open] { background: color-mix(in srgb, var(--sun) 9%, var(--panel)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sun) 55%, transparent); }
+  .faq summary { display: flex; align-items: center; gap: 14px; padding: 18px 22px 18px 20px; cursor: pointer; list-style: none; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; flex: none; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-3px) rotate(45deg); transition: transform .25s; }
+  .faq details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+  .faq .qi { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--sun) 28%, var(--paper)); color: var(--sun-ink); }
+  .faq .qi svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .faq .ans { padding: 0 22px 22px 68px; color: var(--ink-2); font-size: 16px; }
+  .faq .ans p { margin: 0 0 10px; max-width: 60ch; }
+  .faq .ans > :last-child { margin-bottom: 0; }
+  .faq .ans b { color: var(--ink); font-weight: 600; }
+  .faq .ans kbd { min-width: 22px; height: 22px; padding: 0 5px; font-size: 12px; border-radius: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .chips li { padding: 6px 12px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; font-weight: 600; color: var(--ink); }
+  .rows { list-style: none; margin: 8px 0 0; padding: 0; }
+  .rows li { display: grid; grid-template-columns: 160px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .steps { list-style: none; margin: 8px 0 12px; padding: 0; counter-reset: step; display: grid; gap: 8px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 15px; }
+  .steps li::before { content: counter(step); width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #17150e; font-size: 12px; font-weight: 700; }
+  .path { display: inline-block; padding: 6px 12px; border-radius: 8px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font: 14px ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink); }
+  @supports selector(::details-content) {
+    .faq details { interpolate-size: allow-keywords; }
+    .faq details::details-content { block-size: 0; overflow: hidden; transition: block-size .3s cubic-bezier(.2, .8, .2, 1), content-visibility .3s allow-discrete; }
+    .faq details[open]::details-content { block-size: auto; }
+  }
+  @media (max-width: 860px) { .faqwrap { grid-template-columns: 1fr; gap: 16px; } .faqside { position: static; } .faq .ans { padding-left: 20px; } .rows li { grid-template-columns: 1fr; gap: 2px; } }
+
+  .closing { padding-block: 40px 110px; text-align: center; }
+  .closing .appicon { width: 104px; height: 104px; margin: 0 auto 28px; }
+  .closing h2 { font-size: clamp(40px, 6vw, 76px); letter-spacing: -.05em; line-height: .98; margin: 0 auto 18px; max-width: 12ch; text-wrap: balance; }
+  .closing p { margin: 0 0 30px; font-size: 19px; color: var(--ink-2); }
+  footer { border-top: 1px solid var(--line); padding: 36px 0 60px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+  footer .brand { color: var(--ink); font-size: 16px; margin-right: auto; }
+
+  /* The yellow band, alive: its light moves slowly, waves drift along both edges, a few sparkles. All of it on the GPU. */
+  :root { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M-20 60 H0 C150 8 300 112 450 60 S750 8 900 60 S1050 112 1200 60 H1220 V140 H-20Z'/%3E%3C/svg%3E"); }
+  .slope { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(34% 44% at 22% 30%, rgba(255, 251, 228, .5), transparent 70%), radial-gradient(26% 36% at 82% 74%, rgba(255, 255, 255, .28), transparent 70%), var(--slope); padding: 84px 0 170px; margin-top: 10px; scroll-margin-top: -8px; }
+  .sea { position: absolute; left: 0; right: 0; height: 120px; overflow: hidden; pointer-events: none; z-index: 1; }
+  .sea.top { top: -1px; height: 80px; transform: scaleY(-1); }
+  .sea.bottom { bottom: -1px; }
+  .sea i { position: absolute; left: 0; bottom: 0; width: calc(100% + var(--tile, 1200px)); height: var(--h, 100%); background: var(--c, var(--paper)); -webkit-mask: var(--wave) repeat-x 0 0 / var(--tile, 1200px) 100%; mask: var(--wave) repeat-x 0 0 / var(--tile, 1200px) 100%; animation: drift var(--t, 24s) linear infinite var(--dir, normal); will-change: transform; }
+  @keyframes drift { to { transform: translateX(calc(-1 * var(--tile, 1200px))); } }
+  .sparkles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .sparkles b { position: absolute; left: var(--x); top: var(--y); width: var(--s, 6px); height: var(--s, 6px); border-radius: 50%; background: rgba(255, 255, 255, .75); box-shadow: 0 0 14px 4px rgba(255, 255, 255, .45); animation: twinkle var(--t, 5s) ease-in-out infinite var(--d, 0s); }
+  @keyframes twinkle { 0%, 100% { opacity: .12; } 50% { opacity: 1; } }
+  @media (max-width: 1319px) { .sparkles { display: none; } }
+  .slope .wrap { position: relative; z-index: 2; display: grid; justify-items: center; gap: 30px; }
+  .slope h2 { margin: 0; font-size: clamp(34px, 4.4vw, 56px); line-height: 1; letter-spacing: -.045em; color: #17150e; text-align: center; }
+  .slope .caption { margin: 0; color: #3a2a00; font-size: 15.5px; line-height: 1.6; text-align: center; max-width: 66ch; }
+  .slope .caption .combo { white-space: nowrap; }
+  .slope .caption kbd { background: rgba(255, 255, 255, .6); border-color: rgba(58, 42, 0, .2); box-shadow: none; color: #3a2a00; min-width: 24px; height: 24px; font-size: 13px; }
+
+  /* Hero: the icon and the words on the left; a few cards drift on the right and lean toward the pointer */
+  .appicon { display: block; width: 84px; height: 84px; filter: drop-shadow(0 12px 18px rgba(120, 80, 0, .26)) drop-shadow(0 2px 3px rgba(120, 80, 0, .18)); }
+  .hero .appicon { margin: 0 0 26px; }
+  .hero-art { position: relative; height: 440px; }
+  /* Each card has two layers so their motions never meet: .float follows the pointer (set each frame by the script),
+     .fcard inside it bobs on its own. Changing one animation on an element that runs another makes both stutter. */
+  .float { position: absolute; will-change: transform; cursor: pointer; }
+  .fcard { position: relative; width: 236px; border-radius: 18px; background: color-mix(in srgb, var(--paper) 90%, #fff); box-shadow: 0 0 0 1px var(--line), 0 28px 54px -20px rgba(70, 48, 0, .4); overflow: hidden; rotate: var(--r, 0deg); animation: bob var(--t, 7s) ease-in-out infinite var(--d, 0s); font-size: 14px; }
+  .fcard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--sun); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .float:hover .fcard::after { opacity: 1; }
+  @keyframes bob { 50% { transform: translateY(-14px); } }
+  .fcard .fb { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; font-weight: 600; font-size: 12.5px; background: color-mix(in srgb, var(--sun) 30%, var(--paper)); }
+  .fcard .fb i { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: var(--ac, #999); }
+  .fcard .fb span { margin-left: auto; font-weight: 400; color: var(--muted); }
+  .fcard p { margin: 0; padding: 12px 14px 14px; color: var(--ink-2); line-height: 1.38; font-size: 14px; max-width: none; }
+  .fcard .sw { height: 96px; margin: 12px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #17150e; }
+  .fcard .chip { display: inline-block; padding: 2px 9px; border-radius: 7px; background: var(--panel); font: 600 13px ui-monospace, Menlo, monospace; color: var(--ink); }
+  .fcard .tag { padding: 0 14px 14px; color: var(--muted); font-size: 12.5px; }
+
+  /* The working demo: Pasteit on a Mac, in the page, with made-up copies. Sizes are in points of a screen 1100 pt wide
+     (1000 on narrower windows, a 390 pt phone-shaped screen on phones), so it scales as a whole. */
+  .desktop { --ease: cubic-bezier(.2, .8, .2, 1); --accent: #0a84ff; }
+  .desktop :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .menubar .clipicon { border: 0; color: inherit; cursor: pointer; font: inherit; transition: background .15s; }
+  .menubar .clipicon:hover, .menubar .clipicon[aria-pressed="true"] { background: rgba(255, 255, 255, .55); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .menubar .clipicon { background: rgba(255, 255, 255, .12); } :root:not([data-theme="light"]) .menubar .clipicon:is(:hover, [aria-pressed="true"]) { background: rgba(255, 255, 255, .24); } }
+  :root[data-theme="dark"] .menubar .clipicon { background: rgba(255, 255, 255, .12); }
+  :root[data-theme="dark"] .menubar .clipicon:is(:hover, [aria-pressed="true"]) { background: rgba(255, 255, 255, .24); }
+  .menubar .clipicon { position: relative; }
+  .menubar .clipicon.pulse::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 calc(2.5 * var(--pt)) color-mix(in srgb, var(--mb-ink) 55%, transparent); animation: ring 1.8s ease-in-out infinite; pointer-events: none; }
+  @keyframes ring { 50% { opacity: 0; } }
+  /* Xcode, Terminal and Messages: where pastes land */
+  #wCode { left: 2.5%; top: 7%; width: 51%; height: 86%; }
+  #wTerm { left: 55.5%; top: 7%; width: 42%; height: 27%; }
+  #wChat { left: 55.5%; top: 37%; width: 42%; height: 56%; }
+  .w { transition: box-shadow .2s; }
+  .w.front { z-index: 12; box-shadow: 0 calc(10 * var(--pt)) calc(34 * var(--pt)) var(--w-shadow), 0 0 0 calc(2 * var(--pt)) color-mix(in srgb, var(--sun) 70%, transparent); }
+  .desktop { --bub-in: #e9e9eb; --bub-in-ink: #1d1b12; --mute: color-mix(in srgb, var(--w-text) 52%, transparent); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .desktop { --bub-in: #3a3a3c; --bub-in-ink: #fff; } }
+  :root[data-theme="dark"] .desktop { --bub-in: #3a3a3c; --bub-in-ink: #fff; }
+  .w.editor { background: #1e1e22; color: #e6e6e6; }
+  .etabs { position: absolute; left: calc(84 * var(--pt)); top: calc(10 * var(--pt)); display: flex; gap: calc(4 * var(--pt)); font-size: calc(12 * var(--pt)); }
+  .etabs span { padding: calc(4 * var(--pt)) calc(12 * var(--pt)); border-radius: calc(6 * var(--pt)); color: #9a9aa2; }
+  .etabs .on { background: #2c2c33; color: #fff; }
+  .src { position: absolute; inset: calc(40 * var(--pt)) 0 0; padding: calc(8 * var(--pt)) 0; overflow: hidden; border-top: 1px solid #2c2c33; font: calc(13 * var(--pt)) / 1.75 ui-monospace, "SF Mono", Menlo, monospace; -webkit-user-select: text; user-select: text; }
+  .ln { display: flex; min-height: 1.75em; white-space: pre; }
+  .ln > i { flex: none; width: calc(48 * var(--pt)); padding-right: calc(16 * var(--pt)); text-align: right; font-style: normal; color: #5b5b66; -webkit-user-select: none; user-select: none; }
+  .ln.caret > span::after { content: ""; display: inline-block; width: calc(2 * var(--pt)); height: 1.2em; background: #0a84ff; vertical-align: -.25em; }
+  .ln.new { animation: lnIn .45s var(--ease) backwards, hl 1.8s ease-out backwards; }
+  @keyframes lnIn { from { opacity: 0; transform: translateX(calc(-8 * var(--pt))); } }
+  @keyframes hl { from { background: rgba(255, 210, 74, .3); } }
+  .src .k { color: #fc5fa3; font-weight: 600; } .src .t { color: #5dd8ff; } .src .s { color: #fc6a5d; } .src .c { color: #6c7986; } .src .n { color: #d9c97c; }
+  .src .sw, .bub .sw { display: inline-block; width: .95em; height: .95em; margin-right: .4em; border-radius: .22em; vertical-align: -.12em; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
+  .w.term { background: #0d0d0f; color: #e8e8e8; }
+  .wt { position: absolute; left: 0; right: 0; top: calc(11 * var(--pt)); text-align: center; font-size: calc(12 * var(--pt)); color: #8b8b93; }
+  .tbody { position: absolute; inset: calc(36 * var(--pt)) calc(14 * var(--pt)) calc(10 * var(--pt)); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: calc(12 * var(--pt)) / 1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-all; -webkit-user-select: text; user-select: text; }
+  .tbody .pr { color: #4ec9b0; }
+  .tbody .cur { display: inline-block; width: calc(7 * var(--pt)); height: 1.15em; background: #e8e8e8; vertical-align: -.22em; }
+  .tbody .dim { color: #8b8b93; } .tbody .ok { color: #3fd06b; font-weight: 600; }
+  .tbody .later { animation: appear .15s ease-out backwards; }
+  @keyframes appear { from { opacity: 0; } }
+  .mhead { position: absolute; left: 0; right: 0; top: 0; height: calc(54 * var(--pt)); display: grid; justify-items: center; align-content: center; gap: calc(2 * var(--pt)); border-bottom: 1px solid var(--w-line); font-size: calc(11 * var(--pt)); color: var(--mute); }
+  .mhead i { width: calc(26 * var(--pt)); height: calc(26 * var(--pt)); border-radius: 50%; background: linear-gradient(#b4b4b9, #8e8e93); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 600; font-size: calc(12 * var(--pt)); }
+  .thread { position: absolute; left: calc(14 * var(--pt)); right: calc(14 * var(--pt)); top: calc(64 * var(--pt)); bottom: calc(54 * var(--pt)); overflow: hidden; display: flex; flex-direction: column; gap: calc(6 * var(--pt)); font-size: calc(13.5 * var(--pt)); -webkit-user-select: text; user-select: text; }
+  .bub { flex: none; max-width: 78%; padding: calc(7 * var(--pt)) calc(12 * var(--pt)); border-radius: calc(17 * var(--pt)); line-height: 1.35; white-space: pre-wrap; word-break: break-word; }
+  .bub.in { align-self: flex-start; background: var(--bub-in); color: var(--bub-in-ink); transform-origin: 0 100%; }
+  .bub.out { align-self: flex-end; background: #0a84ff; color: #fff; transform-origin: 100% 100%; }
+  .bub.out, .bub.reply, .bub.typing { animation: pop .5s cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes pop { from { opacity: 0; transform: scale(.5); } }
+  .bub.mono { font: calc(11.5 * var(--pt)) / 1.45 ui-monospace, Menlo, monospace; }
+  .bub.photo { padding: 0; background: none; }
+  .bub .pic { display: block; width: calc(170 * var(--pt)); height: calc(108 * var(--pt)); border-radius: calc(16 * var(--pt)); background: radial-gradient(circle at 68% 34%, #fff3cf 0 13%, transparent 14%), linear-gradient(180deg, #f6b862, #e08a6f 40%, #d9708b 58%, #3a1c71); }
+  .bub.rich { width: calc(220 * var(--pt)); padding: 0; overflow: hidden; background: var(--bub-in); color: var(--bub-in-ink); }
+  .bub.rich .lpimg { display: block; height: calc(64 * var(--pt)); background: linear-gradient(135deg, #f2b705, #fbdc6b); }
+  .bub.rich b, .bub.rich small { display: block; padding-inline: calc(12 * var(--pt)); }
+  .bub.rich b { padding-top: calc(7 * var(--pt)); font-size: calc(13 * var(--pt)); }
+  .bub.rich small { padding-bottom: calc(8 * var(--pt)); opacity: .6; font-size: calc(11 * var(--pt)); }
+  .bub.files { display: grid; gap: calc(4 * var(--pt)); }
+  .bub .file { display: flex; align-items: center; gap: calc(7 * var(--pt)); }
+  .bub .file::before { content: ""; flex: none; width: calc(12 * var(--pt)); height: calc(15 * var(--pt)); border-radius: calc(2 * var(--pt)); background: rgba(255, 255, 255, .9); }
+  .bub.typing { display: flex; gap: calc(4 * var(--pt)); padding: calc(11 * var(--pt)) calc(13 * var(--pt)); }
+  .bub.typing i { width: calc(7 * var(--pt)); height: calc(7 * var(--pt)); border-radius: 50%; background: currentColor; opacity: .4; animation: dot 1.2s ease-in-out infinite; }
+  .bub.typing i:nth-child(2) { animation-delay: .15s; } .bub.typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 30% { opacity: 1; transform: translateY(calc(-3 * var(--pt))); } }
+  .delivered { flex: none; align-self: flex-end; margin-top: calc(-3 * var(--pt)); font-size: calc(10.5 * var(--pt)); color: var(--mute); }
+  .composer { position: absolute; left: calc(14 * var(--pt)); right: calc(14 * var(--pt)); bottom: calc(12 * var(--pt)); display: flex; align-items: flex-end; gap: calc(8 * var(--pt)); }
+  #compose { flex: 1; min-width: 0; max-height: calc(78 * var(--pt)); overflow-y: auto; scrollbar-width: none; padding: calc(6 * var(--pt)) calc(12 * var(--pt)); border-radius: calc(16 * var(--pt)); box-shadow: inset 0 0 0 1px var(--w-line); font-size: calc(13 * var(--pt)); line-height: 1.4; white-space: pre-wrap; word-break: break-word; outline: 0; caret-color: #0a84ff; cursor: text; -webkit-user-select: text; user-select: text; }
+  #compose:empty::before { content: attr(data-placeholder); color: var(--mute); }
+  .send { flex: none; width: calc(28 * var(--pt)); height: calc(28 * var(--pt)); border: 0; border-radius: 50%; background: #0a84ff; color: #fff; font: 700 calc(15 * var(--pt)) / 1 -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; display: grid; place-items: center; }
+
+  .demo-tray { --g-bg: rgba(255, 251, 238, .96); --g-edge: rgba(255, 255, 255, .85); --t-ink: #1d1b12; --t-mute: rgba(60, 50, 20, .62); --t-chip: rgba(0, 0, 0, .08); --t-field: rgba(255, 255, 255, .75); --c-bg: rgba(255, 255, 255, .94); --c-edge: rgba(0, 0, 0, .08);
+               position: absolute; z-index: 40; left: calc(14 * var(--pt)); right: calc(14 * var(--pt)); bottom: calc(14 * var(--pt)); height: calc(300 * var(--pt)); border-radius: calc(26 * var(--pt)); background: var(--g-bg);
+               box-shadow: 0 calc(20 * var(--pt)) calc(60 * var(--pt)) rgba(40, 26, 0, .35), inset 0 0 0 1px var(--g-edge); color: var(--t-ink); font-size: calc(14 * var(--pt)); transition: transform .4s var(--ease), opacity .25s; display: flex; flex-direction: column; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .demo-tray { --g-bg: rgba(36, 32, 22, .97); --g-edge: rgba(255, 255, 255, .14); --t-ink: #f3efe0; --t-mute: rgba(235, 228, 200, .62); --t-chip: rgba(255, 255, 255, .12); --t-field: rgba(0, 0, 0, .3); --c-bg: rgba(40, 36, 26, .94); --c-edge: rgba(255, 255, 255, .1); } }
+  :root[data-theme="dark"] .demo-tray { --g-bg: rgba(36, 32, 22, .97); --g-edge: rgba(255, 255, 255, .14); --t-ink: #f3efe0; --t-mute: rgba(235, 228, 200, .62); --t-chip: rgba(255, 255, 255, .12); --t-field: rgba(0, 0, 0, .3); --c-bg: rgba(40, 36, 26, .94); --c-edge: rgba(255, 255, 255, .1); }
+  .demo-tray.closed { transform: translateY(calc(60 * var(--pt))); opacity: 0; pointer-events: none; }
+  .dt-head { flex: none; display: flex; align-items: center; height: calc(54 * var(--pt)); padding: 0 calc(18 * var(--pt)); gap: calc(4 * var(--pt)); }
+  .dt-tabs { display: flex; gap: calc(4 * var(--pt)); }
+  .dt-tab { border: 0; background: none; color: var(--t-mute); font: 600 calc(15 * var(--pt)) / 1 -apple-system, BlinkMacSystemFont, sans-serif; padding: calc(8 * var(--pt)) calc(15 * var(--pt)); border-radius: 999px; cursor: pointer; display: flex; align-items: center; gap: calc(7 * var(--pt)); transition: background .15s, color .15s; }
+  .dt-tab:hover { color: var(--t-ink); }
+  .dt-tab[aria-selected="true"] { background: var(--t-chip); color: var(--t-ink); }
+  .dt-tab i { width: calc(9 * var(--pt)); height: calc(9 * var(--pt)); border-radius: 50%; background: var(--dot, transparent); }
+  .dt-funnel { margin-left: auto; width: calc(30 * var(--pt)); height: calc(30 * var(--pt)); display: grid; place-items: center; color: var(--t-mute); }
+  .dt-funnel svg { width: calc(21 * var(--pt)); height: calc(21 * var(--pt)); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dt-search { display: flex; align-items: center; gap: calc(8 * var(--pt)); width: calc(250 * var(--pt)); height: calc(30 * var(--pt)); padding: 0 calc(12 * var(--pt)); border-radius: 999px; background: var(--t-field); color: var(--t-mute); box-shadow: inset 0 0 0 1px var(--c-edge); }
+  .dt-search svg { width: calc(15 * var(--pt)); height: calc(15 * var(--pt)); flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .dt-search input { border: 0; outline: 0; background: transparent; font: inherit; font-size: calc(14.5 * var(--pt)); color: var(--t-ink); width: 100%; min-width: 0; }
+  .dt-cards { position: relative; flex: none; display: flex; gap: calc(14 * var(--pt)); padding: calc(8 * var(--pt)) calc(18 * var(--pt)); height: calc(204 * var(--pt)); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-padding-inline: calc(18 * var(--pt)); }
+  .dt-cards::-webkit-scrollbar { display: none; }
+  .dt-empty { align-self: center; margin: 0 auto; color: var(--t-mute); font-size: calc(16 * var(--pt)); }
+  .dcard { flex: none; width: calc(192 * var(--pt)); height: calc(184 * var(--pt)); border: 0; padding: 0; border-radius: calc(16 * var(--pt)); background: var(--c-bg); box-shadow: 0 calc(3 * var(--pt)) calc(9 * var(--pt)) rgba(0, 0, 0, .16), inset 0 0 0 1px var(--c-edge); overflow: hidden; display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; cursor: pointer; position: relative; transition: transform .16s var(--ease), box-shadow .16s; }
+  .dcard:hover { transform: translateY(calc(-4 * var(--pt))); }
+  .dcard[aria-selected="true"] { box-shadow: 0 calc(8 * var(--pt)) calc(20 * var(--pt)) rgba(0, 0, 0, .28), 0 0 0 calc(3 * var(--pt)) var(--accent); }
+  .dband { flex: none; height: calc(34 * var(--pt)); display: flex; align-items: center; gap: calc(8 * var(--pt)); padding: 0 calc(12 * var(--pt)); background: color-mix(in srgb, var(--ac, #999) 26%, transparent); font-weight: 600; font-size: calc(12.5 * var(--pt)); }
+  .dapp { width: calc(20 * var(--pt)); height: calc(20 * var(--pt)); border-radius: calc(5.5 * var(--pt)); background: var(--ac, #999); display: grid; place-items: center; color: #fff; font-size: calc(11 * var(--pt)); font-weight: 700; }
+  .dage { margin-left: auto; font-weight: 400; color: var(--t-mute); }
+  .dtrig { margin-left: auto; padding: calc(2 * var(--pt)) calc(8 * var(--pt)); border-radius: calc(6 * var(--pt)); background: var(--t-chip); font: 600 calc(11.5 * var(--pt)) ui-monospace, Menlo, monospace; }
+  .dbody { flex: 1; min-height: 0; padding: calc(10 * var(--pt)) calc(12 * var(--pt)); overflow: hidden; font-size: calc(13.5 * var(--pt)); line-height: 1.32; white-space: pre-wrap; word-break: break-word; }
+  .dbody.code { font: calc(11.5 * var(--pt)) / 1.4 ui-monospace, "SF Mono", Menlo, monospace; }
+  .dbody.big { font-size: calc(19 * var(--pt)); font-weight: 700; letter-spacing: -.02em; }
+  .dbody .site, .dbody .url, .dpic { display: block; }
+  .dbody .site { font-size: calc(18 * var(--pt)); font-weight: 700; margin-bottom: calc(6 * var(--pt)); }
+  .dbody .url { color: var(--t-mute); font-size: calc(11.5 * var(--pt)); }
+  .dbody.files { display: grid; align-content: start; gap: calc(7 * var(--pt)); }
+  .dbody .file { display: flex; align-items: center; gap: calc(8 * var(--pt)); font-size: calc(12.5 * var(--pt)); }
+  .dbody .file::before { content: ""; flex: none; width: calc(15 * var(--pt)); height: calc(19 * var(--pt)); border-radius: calc(3 * var(--pt)); background: linear-gradient(#ff8576, #e04a3b); }
+  .dswatch { height: 100%; border-radius: calc(10 * var(--pt)); display: grid; place-items: center; font-weight: 700; font-size: calc(17 * var(--pt)); }
+  .dpic { height: 100%; border-radius: calc(10 * var(--pt)); background: radial-gradient(circle at 68% 34%, #fff3cf 0 14%, transparent 15%), linear-gradient(180deg, #f6b862, #d9708b 55%, #3a1c71); }
+  .dfoot { flex: none; height: calc(26 * var(--pt)); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(12 * var(--pt)); font-size: calc(12 * var(--pt)); color: var(--t-mute); }
+  .dnum { padding: calc(1 * var(--pt)) calc(6 * var(--pt)); border-radius: calc(5 * var(--pt)); background: var(--t-chip); font-size: calc(11 * var(--pt)); }
+  .dt-foot { flex: 1; display: flex; align-items: center; padding: 0 calc(18 * var(--pt)); gap: calc(22 * var(--pt)); color: var(--t-mute); font-size: calc(12.5 * var(--pt)); }
+  .dt-foot .count { min-width: calc(110 * var(--pt)); }
+  .dt-foot .hints { display: flex; align-items: center; gap: calc(18 * var(--pt)); margin: 0 auto; white-space: nowrap; }
+  .dt-foot .hints > * { display: inline-flex; align-items: center; }
+  .dt-foot .hints button { border: 0; background: none; color: inherit; font: inherit; padding: calc(4 * var(--pt)) calc(7 * var(--pt)); margin: calc(-4 * var(--pt)) calc(-7 * var(--pt)); border-radius: calc(8 * var(--pt)); cursor: pointer; transition: background .15s, color .15s; }
+  .dt-foot .hints button:hover { background: var(--t-chip); color: var(--t-ink); }
+  .demo-tray kbd { min-width: calc(21 * var(--pt)); height: calc(21 * var(--pt)); font-size: calc(11 * var(--pt)); border-radius: calc(5.5 * var(--pt)); padding: 0 calc(5 * var(--pt)); margin-right: calc(3 * var(--pt)); background: var(--t-chip); border: 0; box-shadow: none; color: var(--t-ink); }
+
+  /* The guide: one dark pill at a time, pointing at what to try next */
+  .demo-hint { position: absolute; z-index: 70; left: 50%; bottom: calc(330 * var(--pt)); transform: translateX(-50%); padding: calc(9 * var(--pt)) calc(18 * var(--pt)); border-radius: 999px; background: #17150e; color: #fff; font-size: calc(14.5 * var(--pt)); font-weight: 600; white-space: nowrap; box-shadow: 0 calc(10 * var(--pt)) calc(30 * var(--pt)) rgba(0, 0, 0, .3); pointer-events: none; animation: nudge 2.4s ease-in-out infinite; transition: opacity .2s; }
+  .demo-hint::after { content: ""; position: absolute; left: 50%; bottom: calc(-5 * var(--pt)); width: calc(11 * var(--pt)); height: calc(11 * var(--pt)); margin-left: calc(-5.5 * var(--pt)); background: inherit; border-radius: calc(2 * var(--pt)); transform: rotate(45deg); }
+  .demo-hint[data-at="clip"], .demo-hint[data-at="chat"], .demo-hint[data-at="compose"] { bottom: auto; }
+  .demo-hint[data-at="clip"] { transform: translateX(-84%); }
+  .demo-hint[data-at="clip"]::after { left: 84%; bottom: auto; top: calc(-5 * var(--pt)); }
+  .demo-hint[data-at="chat"] { transform: translate(-50%, -50%); }
+  .demo-hint[data-at="chat"]::after { display: none; }
+  .demo-hint[data-at="compose"] { transform: translate(-50%, -100%); }
+  .demo-hint.gone { opacity: 0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .demo-hint { background: #f5f3ea; color: #17150e; } }
+  :root[data-theme="dark"] .demo-hint { background: #f5f3ea; color: #17150e; }
+  @keyframes nudge { 50% { translate: 0 calc(-6 * var(--pt)); } }
+
+  .demo-toast { position: absolute; z-index: 58; left: 50%; bottom: calc(26 * var(--pt)); white-space: nowrap; display: flex; align-items: center; gap: calc(10 * var(--pt)); padding: calc(9 * var(--pt)) calc(20 * var(--pt)) calc(9 * var(--pt)) calc(10 * var(--pt)); border-radius: 999px; background: var(--w-bg); box-shadow: 0 calc(8 * var(--pt)) calc(24 * var(--pt)) rgba(0, 0, 0, .22), 0 0 0 1px var(--w-edge); font-size: calc(14 * var(--pt)); font-weight: 600; color: var(--w-text); opacity: 0; transform: translate(-50%, calc(8 * var(--pt))); transition: opacity .25s, transform .25s var(--ease); pointer-events: none; }
+  .demo-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .demo-toast i { width: calc(26 * var(--pt)); height: calc(26 * var(--pt)); border-radius: 50%; background: var(--sun); color: #17150e; display: grid; place-items: center; font-style: normal; font-size: calc(13 * var(--pt)); }
+  .demo-menu { position: absolute; z-index: 55; width: calc(380 * var(--pt)); padding: calc(6 * var(--pt)); border-radius: calc(14 * var(--pt)); background: var(--w-bg); box-shadow: 0 calc(14 * var(--pt)) calc(44 * var(--pt)) rgba(0, 0, 0, .35), 0 0 0 1px var(--w-edge); color: var(--w-text); font-size: calc(14 * var(--pt)); }
+  .demo-menu[hidden] { display: none; }
+  .demo-menu .mh { padding: calc(6 * var(--pt)) calc(10 * var(--pt)) calc(3 * var(--pt)); font-size: calc(11.5 * var(--pt)); font-weight: 600; color: color-mix(in srgb, var(--w-text) 55%, transparent); }
+  .demo-menu button { display: flex; align-items: baseline; gap: calc(14 * var(--pt)); width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: calc(5 * var(--pt)) calc(10 * var(--pt)); border-radius: calc(7 * var(--pt)); cursor: pointer; }
+  .demo-menu button:hover, .demo-menu button:focus-visible { background: var(--sun); color: #17150e; outline: 0; }
+  .demo-menu button b { font-weight: 500; white-space: nowrap; }
+  .demo-menu button em { margin-left: auto; font: calc(12 * var(--pt)) ui-monospace, Menlo, monospace; font-style: normal; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 56%; }
+  .demo-menu button[disabled] { opacity: .4; pointer-events: none; }
+  .demo-menu hr { border: 0; border-top: 1px solid var(--w-line); margin: calc(5 * var(--pt)) calc(8 * var(--pt)); }
+
+  /* What you'd pay: a slider and bars */
+  .calc { margin-top: 44px; padding: 30px; border-radius: 24px; background: var(--panel); }
+  .calc-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 22px; }
+  .calc-top h3 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+  .calc-top label { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 15px; color: var(--ink-2); }
+  .calc input[type="range"] { -webkit-appearance: none; appearance: none; width: min(260px, 50vw); height: 8px; border-radius: 99px; background: var(--line); outline-offset: 6px; }
+  .calc input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--sun); border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--line), 0 4px 10px rgba(70, 48, 0, .3); cursor: grab; }
+  .calc input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--sun); border: 3px solid var(--paper); cursor: grab; }
+  .bars { display: grid; gap: 12px; }
+  .bars .row { display: grid; grid-template-columns: 110px 1fr 84px; align-items: center; gap: 14px; font-size: 15.5px; }
+  .bars .row span { font-weight: 600; }
+  .bars .row .track { height: 30px; border-radius: 10px; background: color-mix(in srgb, var(--line) 60%, transparent); overflow: hidden; }
+  .bars .row .fill { display: block; height: 100%; width: var(--w, 0%); border-radius: 10px; background: color-mix(in srgb, var(--ink) 22%, var(--panel)); transition: width .55s cubic-bezier(.2, .8, .2, 1); min-width: 6px; }
+  .bars .row.mine .fill { background: linear-gradient(90deg, #eead00, #fbdc6b); }
+  .bars .row b { text-align: right; font-variant-numeric: tabular-nums; font-size: 16px; }
+  .bars .row.mine b { color: var(--sun-ink); }
+  .calc .saved { margin: 20px 0 0; font-size: 17px; font-weight: 600; }
+  .calc .fine { margin: 12px 0 0; }
+
+  @media (min-width: 861px) { .slope .mac { max-width: clamp(820px, calc((100svh - 258px) * 1.477), 1100px); } }
+  @container (max-width: 960px) { .desktop { --pt: calc(100cqw / 1000); } }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 8px; }
+    .hero-art { height: 340px; }
+    .appicon { width: 72px; height: 72px; }
+    .slope { padding: 110px 0 130px; }
+    .sea { height: 90px; }
+    .slope .mac { max-width: 430px; }
+    .slope .lid { padding: 2.2cqw; border-radius: 6.5cqw; }
+    .slope .screen { aspect-ratio: 390 / 820; border-radius: 4.6cqw; }
+    .slope .desktop { --pt: calc(100cqw / 390); }
+    .slope .base, .notch, .menubar > span:not(.app) { display: none; }
+    #wCode { left: 3%; top: 6%; width: 94%; height: 21%; }
+    #wTerm { left: 3%; top: 28.5%; width: 94%; height: 11%; }
+    #wChat { left: 3%; top: 41%; width: 94%; height: 26.8%; }
+    .src { font-size: calc(12 * var(--pt)); }
+    .ln > i { width: calc(34 * var(--pt)); padding-right: calc(10 * var(--pt)); }
+    .etabs span + span { display: none; }
+    .tbody { inset: calc(32 * var(--pt)) calc(12 * var(--pt)) calc(8 * var(--pt)); }
+    .mhead { height: calc(36 * var(--pt)); grid-auto-flow: column; justify-content: center; gap: calc(8 * var(--pt)); }
+    .mhead i { width: calc(22 * var(--pt)); height: calc(22 * var(--pt)); }
+    .thread { top: calc(42 * var(--pt)); bottom: calc(46 * var(--pt)); }
+    .bub .pic { width: calc(100 * var(--pt)); height: calc(64 * var(--pt)); }
+    .demo-tray { left: calc(10 * var(--pt)); right: calc(10 * var(--pt)); bottom: calc(10 * var(--pt)); height: calc(248 * var(--pt)); border-radius: calc(22 * var(--pt)); }
+    .dt-head { height: calc(46 * var(--pt)); padding: 0 calc(12 * var(--pt)); gap: calc(2 * var(--pt)); }
+    .dt-tab { font-size: calc(13.5 * var(--pt)); padding: calc(7 * var(--pt)) calc(9 * var(--pt)); }
+    .dt-funnel { display: none; }
+    .dt-search { margin-left: auto; width: calc(100 * var(--pt)); }
+    .dt-cards { height: calc(166 * var(--pt)); padding: calc(8 * var(--pt)) calc(12 * var(--pt)); gap: calc(10 * var(--pt)); scroll-padding-inline: calc(12 * var(--pt)); }
+    .dcard { width: calc(168 * var(--pt)); height: calc(150 * var(--pt)); }
+    .dt-foot { padding: 0 calc(12 * var(--pt)); }
+    .dt-foot .count { min-width: 0; }
+    .dt-foot .wide { display: none !important; }
+    .demo-hint { bottom: calc(272 * var(--pt)); }
+    .calc { padding: 22px; }
+    .bars .row { grid-template-columns: 78px 1fr 70px; gap: 10px; font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sea i, .sparkles b, .fcard, .demo-hint, .menubar .clipicon.pulse::after, .ln.new, .bub, .bub.typing i, .tbody .later { animation: none !important; }
+    .bars .row .fill, .demo-tray { transition: none; }
+  }
+
+  @media (max-width: 860px) {
+    .nav nav { display: none; }
+    .hero { padding-block-start: 56px; }
+    .head, .tour, .tour.flip, .tour.tall, .features, .keys, .grid2, .covers, .covers ul { grid-template-columns: 1fr; }
+    .head, .tour { gap: 28px; }
+    .tour.flip .shot, .tour.flip .pmenu { order: 0; }
+    .features { column-gap: 0; }
+    .priceline .buyend { margin-left: 0; width: 100%; }
+    .wrap { padding-inline: 18px; }
+    .covers { padding: 22px; gap: 24px; }
+  }
+  @media (max-width: 1080px) and (min-width: 861px) { .features { grid-template-columns: 1fr 1fr; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="slopeFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eead00"/><stop offset="1" stop-color="#fbdc6b"/></linearGradient>
+    <symbol id="mark" viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="currentColor"/><path d="M16.4 11.6l-4.6 4.6a2.6 2.6 0 0 1-3.7-3.7l4.6-4.6a1.7 1.7 0 0 1 2.5 2.5l-4.6 4.5a.9.9 0 0 1-1.2-1.2l4-4" fill="none" stroke="url(#slopeFill)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="clip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <linearGradient id="aiBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe372"/><stop offset=".5" stop-color="#f9c623"/><stop offset="1" stop-color="#eda600"/></linearGradient>
+    <linearGradient id="aiGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="aiCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f3eedf"/></linearGradient>
+    <symbol id="appicon" viewBox="0 0 120 120">
+      <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#aiBg)"/>
+      <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#aiGloss)"/>
+      <rect x="4.5" y="4.5" width="111" height="111" rx="25.5" fill="none" stroke="#fff" stroke-opacity=".45"/>
+      <g transform="rotate(-7 60 66)">
+        <rect x="30" y="34" width="60" height="70" rx="10" fill="#8a5a00" opacity=".22"/>
+        <rect x="30" y="30" width="60" height="70" rx="10" fill="url(#aiCard)"/>
+        <rect x="40" y="54" width="40" height="6" rx="3" fill="#ecdcae"/>
+        <rect x="40" y="66" width="31" height="6" rx="3" fill="#ecdcae"/>
+        <rect x="40" y="78" width="36" height="6" rx="3" fill="#ecdcae"/>
+      </g>
+      <path transform="translate(66 13) rotate(9)" d="M5 30V12a3.5 3.5 0 0 1 7 0V40a6 6 0 0 1-12 0V8a8 8 0 0 1 16 0V36" fill="none" stroke="#3b2c05" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg width="26" height="26" style="color:var(--ink)"><use href="#mark"/></svg>Pasteit</a>
+    <nav aria-label="Sections"><a href="#try">Try it</a><a href="#features">Features</a><a href="#keys">Shortcuts</a><a href="#compare">Compare</a><a href="#pricing">Download</a><a href="docs.html">Docs</a></nav>
+    <div class="end">
+      <button class="theme" id="theme" aria-label="Switch between light and dark"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+      <a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div>
+      <svg class="appicon" role="img" aria-label="Pasteit's icon"><use href="#appicon"/></svg>
+      <h1><span>Copy it once.</span> <span>Paste it right.</span></h1>
+      <p>Pasteit keeps everything you copy on your Mac, as cards you can search, pin and paste with a key. Type a short abbreviation in any app and your snippet appears.</p>
+      <div class="actions"><a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest">Download free for Mac</a><a class="button plain" href="#try">Try it right here</a></div>
+      <small>macOS 14 or later · Apple silicon and Intel · One payment, no subscription</small>
+    </div>
+    <div class="hero-art" id="art" aria-hidden="true" title="Try it below">
+      <div class="float" style="left:4%; top:2%" data-depth="18"><div class="fcard" style="--r:-6deg; --d:-1s; --ac:#e9b400">
+        <div class="fb"><i>N</i>Notes<span>now</span></div>
+        <p>Ship the new onboarding on Friday, and send the pricing draft to Priya before lunch.</p>
+      </div></div>
+      <div class="float" style="right:0; top:24%" data-depth="34"><div class="fcard" style="--r:5deg; --d:-3s; --t:8s; --ac:#7a6cf0">
+        <div class="fb"><i>P</i>Preview<span>9m</span></div>
+        <div class="sw" style="background:#F2B705">#F2B705</div>
+      </div></div>
+      <div class="float" style="left:14%; bottom:0" data-depth="12"><div class="fcard" style="--r:-2deg; --d:-5s; --t:9s; --ac:#2f8cff">
+        <div class="fb"><i>@</i>Signature<span class="chip">;sig</span></div>
+        <p>Best regards,<br>Anna Lindqvist</p>
+        <div class="tag">Type ;sig in any app</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="slope" id="try" aria-labelledby="try-title">
+    <div class="sea top" aria-hidden="true"><i style="--c: rgba(255, 248, 214, .42); --h: 117%; --t: 33s; --tile: 1500px; --dir: reverse"></i><i style="--c: rgba(255, 248, 214, .55); --h: 108%; --t: 24s; --tile: 1100px"></i><i style="--t: 28s"></i></div>
+    <div class="sparkles" aria-hidden="true"><b style="--x:4%; --y:22%; --t:5s"></b><b style="--x:95%; --y:16%; --t:6.5s; --d:-2s; --s:5px"></b><b style="--x:93.5%; --y:70%; --t:4.5s; --d:-1s"></b><b style="--x:6%; --y:76%; --t:7s; --d:-3s; --s:4px"></b><b style="--x:96.5%; --y:44%; --t:5.5s; --d:-4s; --s:4px"></b><b style="--x:3%; --y:50%; --t:6s; --d:-2.5s; --s:5px"></b></div>
+    <div class="wrap">
+      <h2 id="try-title">Try it right here.</h2>
+      <div class="mac">
+        <div class="lid"><div class="screen"><div class="desktop" id="desk">
+          <div class="notch"></div>
+          <div class="menubar"><span class="app" id="frontApp">Xcode</span><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span>
+            <div class="tray"><button class="clipicon" id="clipBtn" type="button" aria-label="Open or close Pasteit's tray" aria-pressed="true"><svg><use href="#clip"/></svg></button><span>Fri 9:41 AM</span></div></div>
+          <div class="w editor front" id="wCode" data-app="Xcode"><div class="lights"><i></i><i></i><i></i></div>
+            <div class="etabs"><span class="on">Greeting.swift</span><span>App.swift</span></div>
+            <div class="src" id="code" aria-label="Greeting.swift, open in Xcode">
+              <div class="ln"><i>1</i><span><span class="k">import</span> SwiftUI</span></div>
+              <div class="ln"><i>2</i><span></span></div>
+              <div class="ln"><i>3</i><span><span class="k">struct</span> <span class="t">Greeting</span> {</span></div>
+              <div class="ln caret"><i>4</i><span>    </span></div>
+              <div class="ln"><i>5</i><span>}</span></div>
+            </div></div>
+          <div class="w term" id="wTerm" data-app="Terminal"><div class="lights"><i></i><i></i><i></i></div><div class="wt">greeting — zsh</div>
+            <div class="tbody" id="term"><div><span class="pr">greeting %</span> <span class="cmd"></span><span class="cur"></span></div></div></div>
+          <div class="w chat" id="wChat" data-app="Messages"><div class="lights"><i></i><i></i><i></i></div>
+            <div class="mhead"><i>P</i>Priya</div>
+            <div class="thread" id="thread"><div class="bub in">Where are we staying on Saturday? Send me the address 🙏</div></div>
+            <div class="composer"><div id="compose" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Message to Priya: type ;addr, ;sig or ;reply" data-placeholder="iMessage"></div><button class="send" id="sendBtn" type="button" aria-label="Send">↑</button></div></div>
+          <div class="demo-hint gone" id="hint" aria-hidden="true"></div>
+          <div class="demo-tray" id="tray" role="dialog" aria-label="Pasteit's tray, a working demo">
+            <div class="dt-head">
+              <div class="dt-tabs" role="tablist" aria-label="Lists">
+                <button class="dt-tab" type="button" role="tab" aria-selected="true" data-tab="history">History</button>
+                <button class="dt-tab" type="button" role="tab" aria-selected="false" data-tab="snippets" style="--dot:#0a84ff"><i></i>Snippets</button>
+                <button class="dt-tab" type="button" role="tab" aria-selected="false" data-tab="work" style="--dot:#ff9f0a"><i></i>Work</button>
+              </div>
+              <span class="dt-funnel" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9h10M9 12.5h6M11 16h2"/></svg></span>
+              <label class="dt-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search the copies" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <div class="dt-cards" id="cards" role="listbox" aria-label="Copies"></div>
+            <div class="dt-foot"><span class="count" id="count"></span><span class="hints"><button type="button" data-do="paste"><kbd>↩</kbd>Paste</button><button type="button" data-do="as"><kbd>⌥</kbd><kbd>↩</kbd>Paste as…</button><span class="wide" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd>Choose</span><button type="button" class="wide" data-do="close"><kbd>esc</kbd>Close</button></span></div>
+          </div>
+          <div class="demo-menu" id="pmenu" hidden role="menu" aria-label="Paste as"></div>
+          <div class="demo-toast" id="toast" role="status" aria-live="polite"><i>✓</i><span></span></div>
+        </div></div></div>
+        <div class="base"></div>
+      </div>
+      <p class="caption">Everything on this Mac works, with made-up copies, and it never reads your own clipboard. Click a window, then a card: code lands in Xcode, a command runs in Terminal, a photo goes to Priya. Right-click a card for Paste as…, or type <b>;addr</b> in the message box. The paper clip or <span class="combo"><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>V</kbd></span> opens the tray.</p>
+    </div>
+    <div class="sea bottom" aria-hidden="true"><i style="--c: rgba(255, 248, 214, .42); --h: 117%; --t: 31s; --tile: 1400px"></i><i style="--c: rgba(255, 248, 214, .55); --h: 108%; --t: 25s; --tile: 1000px; --dir: reverse"></i><i style="--t: 29s; --dir: reverse"></i></div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="head"><h2>Your clipboard, kept.</h2><p class="lead">Every picture here is Pasteit itself, drawn by its own code from made-up copies.</p></div>
+
+      <div class="tour wide">
+        <figure class="shot"><img class="lt" src="img/tray-light.jpg" alt="The tray: recent copies as cards, each with the app it came from and how long ago." width="2880" height="760"><img class="dk" src="img/tray-dark.jpg" alt="The tray in its dark look." width="2880" height="760"></figure>
+        <div><h3>Everything you copy, as cards.</h3><p>Text, links, colours, pictures and files from every app, newest first. Each card says which app it came from and when, and the first nine have a number: <kbd>⌘</kbd><kbd>1</kbd> to <kbd>⌘</kbd><kbd>9</kbd> pastes one at once.</p><p class="how">Copying the same thing twice moves it to the front instead of making a second copy.</p></div>
+      </div>
+
+      <div class="tour flip wide">
+        <figure class="shot"><img class="lt" src="img/search-light.jpg" alt="A search in the tray, narrowing the cards to what matches." width="2880" height="760"><img class="dk" src="img/search-dark.jpg" alt="A search in the tray, dark look." width="2880" height="760"></figure>
+        <div><h3>Find anything in a moment.</h3><p>Type to search the words, the file names and the app. Open the funnel to narrow by type, app or date, or to search your pinboards together with the history. Pasteit also reads the words inside your screenshots, on your Mac, so a search for “invoice” finds the picture that says it.</p><p class="how"><kbd>⌘</kbd><kbd>F</kbd> filters · <kbd>⌘</kbd><kbd>J</kbd> shows a result among the copies around it.</p></div>
+      </div>
+
+      <div class="tour wide">
+        <figure class="shot"><img class="lt" src="img/boards-light.jpg" alt="A pinboard of snippets with abbreviations on their cards." width="2880" height="760"><img class="dk" src="img/boards-dark.jpg" alt="A pinboard of snippets, dark look." width="2880" height="760"></figure>
+        <div><h3>Pinboards for what you reuse.</h3><p>Pin an address, a link, a colour or a signature to a coloured pinboard and it stays, however long ago you copied it. Press <kbd>⌘</kbd><kbd>P</kbd>, drag a card onto a tab, or write something new with <kbd>⌘</kbd><kbd>N</kbd>.</p><p class="how">Pinned items are never removed by “keep copies for”.</p></div>
+      </div>
+
+      <div class="tour flip tall">
+        <figure class="shot"><img class="lt" src="img/editor-light.jpg" alt="The snippet editor: a name, the text with placeholders, and the abbreviation ;reply." width="960" height="1372"><img class="dk" src="img/editor-dark.jpg" alt="The snippet editor, dark look." width="960" height="1372"></figure>
+        <div><h3>Type <span style="font-family:ui-monospace,Menlo,monospace">;sig</span> anywhere.</h3><p>Give a snippet a short abbreviation and Pasteit types it for you in any app: the abbreviation is erased and the text takes its place. It borrows your clipboard for a moment and puts back what was there, so a snippet never shows up in your history.</p><p>Add <b>{date}</b>, <b>{time}</b>, <b>{clipboard}</b> and <b>{cursor}</b> to make a template.</p></div>
+      </div>
+
+      <div class="tour tall">
+        <figure class="shot"><img class="lt" src="img/stack-light.jpg" alt="The Paste Stack panel: five copies waiting, the first marked Next." width="760" height="584"><img class="dk" src="img/stack-dark.jpg" alt="The Paste Stack panel, dark look." width="760" height="584"></figure>
+        <div><h3>Copy five things. Paste them in order.</h3><p>Start a Paste Stack, copy as many things as you like, then press <kbd>⌘</kbd><kbd>V</kbd> once for each. A small panel shows what is left; double-click a row to paste it out of turn. <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd> pastes the lot as one.</p><p class="how">Start one with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd>, or mark cards in the tray and press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>.</p></div>
+      </div>
+
+      <div class="tour flip">
+        <div class="pmenu" role="img" aria-label="The Paste as menu: each change with what it would give for the text “release notes draft”.">
+          <div class="row"><b>Again: Title Case</b><em>Release Notes Draft</em></div>
+          <hr>
+          <div class="head2">Case</div>
+          <div class="row off"><b>lowercase</b><em>no change</em></div>
+          <div class="row on"><b>UPPERCASE</b><em>RELEASE NOTES DRAFT</em></div>
+          <div class="row"><b>snake_case</b><em>release_notes_draft</em></div>
+          <div class="row"><b>camelCase</b><em>releaseNotesDraft</em></div>
+          <div class="row"><b>kebab-case</b><em>release-notes-draft</em></div>
+          <hr>
+          <div class="group">Lines</div><div class="group">Wrap</div><div class="group">Encode and Decode</div><div class="group">Clean Up</div><div class="group">JSON</div>
+        </div>
+        <div><h3>Paste it as you need it.</h3><p>Press <kbd>⌥</kbd><kbd>↩</kbd> on a card and choose from 39 changes, each with a preview of what you would get: another case, sorted or joined lines, quotes, a Markdown code block, URL or Base64 encoding, pretty-printed JSON, a link without its tracking.</p><p class="how">What can't be done to this text is greyed out. The last one you used comes first.</p></div>
+      </div>
+
+      <div class="tour">
+        <figure class="shot"><img class="lt" src="img/preview-picture-light.jpg" alt="A large preview of a picture copy." width="1600" height="1120"><img class="dk" src="img/preview-picture-dark.jpg" alt="A large preview of a picture, dark look." width="1600" height="1120"></figure>
+        <div><h3>Look before you paste.</h3><p>Press <kbd>Space</kbd> for a large preview: text (code in a fixed-width font), colours with their other forms, pictures at size, files. Edit a copy before you use it, turn a picture, or copy the words out of it with <kbd>⌘</kbd><kbd>T</kbd>.</p><p class="how">Copy text from anywhere on screen with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd>: drag a box around the words.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:20px">
+    <div class="wrap">
+      <div class="head"><h2>Small things that add up.</h2><p class="lead">The details that save a click, every day.</p></div>
+      <div class="features">
+        <div><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><section><h3>Select several</h3><p>⌘-click or ⇧-click cards, then paste them as one text, copy, pin or delete them together.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><section><h3>Colour tools</h3><p>Copy a colour as hex, rgb, hsl or SwiftUI, or make it lighter, darker or its opposite.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><section><h3>Pictures as files</h3><p>Paste a screenshot as a real file, or drag it out into Finder or a chat.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><section><h3>Files and links</h3><p>Reveal in Finder, open, copy a path, or copy a link without its tracking.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><section><h3>Edit any copy</h3><p>Fix a typo or give a copy a name before you paste it. Write a new text item with ⌘N.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><section><h3>Turn pictures</h3><p>A quarter turn either way with ⌘R or the card's menu.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><section><h3>Pause with a key</h3><p>⌃⌥P stops and starts collecting, for the moment you copy something private.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><section><h3>Keep copies for a time</h3><p>Choose how long copies stay, from a day to a year. Pinned items stay for good.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><section><h3>Skip what's secret</h3><p>Copies a password manager marks secret are never kept, and you can list apps to ignore.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg><section><h3>Hide from screen sharing</h3><p>Ask macOS to keep the tray and its notes out of calls and recordings.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><path d="M9 20h6M12 4v16"/></svg><section><h3>Plain text, always one key away</h3><p>⇧↩ pastes without formatting, or a picture as a file.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><section><h3>Quick paste</h3><p>The first nine cards carry ⌘1 to ⌘9. Nothing to scroll.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><section><h3>Light and dark</h3><p>It follows your Mac, with Liquid Glass on macOS 26.</p></section></div>
+        <div><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><section><h3>Any display</h3><p>The tray opens on the screen your pointer is on.</p></section></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="keys" style="padding-top:20px">
+    <div class="wrap">
+      <h2>Your hands stay on the keys.</h2>
+      <p class="lead">Four shortcuts work everywhere. The rest work in the tray, which also shows them along its bottom edge.</p>
+      <div class="keys">
+        <div>
+          <h3>Anywhere</h3>
+          <div class="r"><span><kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd></span><b>Open the clipboard</b></div>
+          <div class="r"><span><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span><b>Copy text from the screen</b></div>
+          <div class="r"><span><kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd></span><b>Start or end a Paste Stack</b></div>
+          <div class="r"><span><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></span><b>Pause or resume the history</b></div>
+          <div class="r"><span><kbd>⌘</kbd><kbd>V</kbd></span><b>While a stack is on: paste the next</b></div>
+        </div>
+        <div>
+          <h3>In the tray</h3>
+          <div class="r"><span><kbd>↩</kbd></span><b>Paste</b></div>
+          <div class="r"><span><kbd>⇧</kbd><kbd>↩</kbd></span><b>Plain text, or a picture as a file</b></div>
+          <div class="r"><span><kbd>⌥</kbd><kbd>↩</kbd></span><b>Paste as…</b></div>
+          <div class="r"><span><kbd>Space</kbd></span><b>Preview</b></div>
+          <div class="r"><span><kbd>⌘</kbd><kbd>F</kbd></span><b>Filters</b></div>
+          <div class="r"><span><kbd>⌘</kbd><kbd>P</kbd></span><b>Pin</b></div>
+          <div class="r"><span><kbd>⌘</kbd><kbd>E</kbd></span><b>Edit</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="compare" style="padding-top:20px">
+    <div class="wrap">
+      <h2>How it compares.</h2>
+      <p class="lead">Three well-known paid clipboard managers, read from their own pages.</p>
+      <div class="tablewrap"><table class="compare">
+        <thead><tr><th></th><th>Pasteit</th><th>Paste</th><th>Pastebot 3</th><th>PastePal</th></tr></thead>
+        <tbody>
+          <tr><td>Price</td><td class="yes">Free, open source</td><td>$2.49 a month or $29.99 a year; a lifetime plan too</td><td>$39 once with a year of updates, then $19 a year if you want more</td><td>$14.99 once</td></tr>
+          <tr><td>Runs on</td><td>Mac</td><td>Mac, iPhone, iPad</td><td>Mac</td><td>Mac, iPhone, iPad</td></tr>
+          <tr><td>Sync</td><td class="no">Not yet</td><td>iCloud</td><td>iCloud, between Macs</td><td>iCloud</td></tr>
+          <tr><td>Snippets typed by abbreviation</td><td class="yes">Yes</td><td class="no">Not listed</td><td class="no">Not listed</td><td class="no">Not listed</td></tr>
+          <tr><td>Paste Stack</td><td class="yes">Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Changes before pasting</td><td class="yes">39, with previews</td><td>Apple Intelligence writing tools</td><td>Stackable filters</td><td>50+ transforms</td></tr>
+          <tr><td>Text in pictures and on screen</td><td class="yes">Both</td><td>Text in pictures</td><td class="no">Not listed</td><td>Copy text from screen</td></tr>
+          <tr><td>Account or cloud needed</td><td class="yes">Neither</td><td>iCloud for sync</td><td>iCloud for sync</td><td>iCloud for sync</td></tr>
+        </tbody>
+      </table></div>
+      <p class="fine">Read from each product's own pages on 20 November 2026. “Not listed” means the page doesn't mention it, not that the app can't do it. Prices change; check before you decide. Paste, Pastebot and PastePal belong to their makers.</p>
+    </div>
+  </section>
+
+  <section class="block" id="privacy" style="padding-top:20px">
+    <div class="wrap">
+      <h2>It stays on your Mac.</h2>
+      <p class="lead">A clipboard sees everything you copy, so Pasteit asks for little and keeps it close.</p>
+      <div class="grid2">
+        <div><h3>No account, no server</h3><p>Pasteit has no sign-in, no analytics and no sync service. Your history lives in one folder in your Library, and nothing is sent anywhere.</p></div>
+        <div><h3>It skips what's secret</h3><p>Copies that a password manager marks secret are never kept. List other apps to ignore, pause with a key, or clear the history when Pasteit quits.</p></div>
+        <div><h3>Permissions, explained</h3><p>Pasteit asks macOS for clipboard access, and only when you use them for Accessibility (to paste for you), Input Monitoring (typed snippets) and Screen Recording (copying text from the screen).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="pricing" style="padding-top:20px">
+    <div class="wrap">
+      <h2>Free. Open source. Yours.</h2>
+      <p class="lead">Every feature, no account, no subscription.</p>
+      <div class="priceline">
+        <div class="amount">Free</div>
+        <small>Everything included.<br>MIT licence, no account.</small>
+        <div class="buyend"><a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest">Download for Mac</a><a class="button plain" href="https://github.com/Parnee01/Pasteit">See it on GitHub</a><p class="note-soon">macOS 14 or later, Apple silicon and Intel. The first time, macOS asks you to confirm it once: <a href="docs.html#install-first">how</a>.</p></div>
+      </div>
+      <div class="calc">
+        <div class="calc-top"><h3>What you'd pay over <span id="yearsText">3 years</span></h3><label for="years">Years <input type="range" id="years" min="1" max="5" step="1" value="3"></label></div>
+        <div class="bars" id="bars">
+          <div class="row mine"><span>Pasteit</span><span class="track"><i class="fill"></i></span><b>Free</b></div>
+          <div class="row" data-app="pastepal"><span>PastePal</span><span class="track"><i class="fill"></i></span><b></b></div>
+          <div class="row" data-app="pastebot"><span>Pastebot</span><span class="track"><i class="fill"></i></span><b></b></div>
+          <div class="row" data-app="paste"><span>Paste</span><span class="track"><i class="fill"></i></span><b></b></div>
+        </div>
+        <p class="saved" id="saved" aria-live="polite"></p>
+        <p class="fine">Paste on its yearly plan, $29.99 a year (it also sells a lifetime plan); Pastebot at $39 with a year of updates, plus $19 for each further year of updates; PastePal at $14.99 once. Read from each product's own pages on 20 November 2026. Prices change; check before you decide.</p>
+      </div>
+      <div class="covers">
+        <h3>Everything is included.</h3>
+        <ul>
+          <li><svg><use href="#check"/></svg>History, search and filters</li>
+          <li><svg><use href="#check"/></svg>Pinboards and snippets</li>
+          <li><svg><use href="#check"/></svg>Snippets typed anywhere</li>
+          <li><svg><use href="#check"/></svg>Paste Stack</li>
+          <li><svg><use href="#check"/></svg>Paste as… (39 changes)</li>
+          <li><svg><use href="#check"/></svg>Preview and editing</li>
+          <li><svg><use href="#check"/></svg>Text from pictures and the screen</li>
+          <li><svg><use href="#check"/></svg>Every setting, every shortcut</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq" style="padding-top:20px">
+    <div class="wrap faqwrap">
+      <div class="faqside">
+        <h2>Questions.</h2>
+        <p class="lead">The short answers. The <a href="docs.html">docs</a> have the long ones.</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary><span class="qi"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>Is it a subscription?</summary>
+          <div class="ans"><p><b>No.</b> Pasteit is <b>free and open source</b>, with every feature.</p>
+            <ul class="chips"><li>Free</li><li>No account</li><li>Open source (MIT)</li></ul></div>
+        </details>
+        <details>
+          <summary><span class="qi"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>Does it sync with my iPhone or other Macs?</summary>
+          <div class="ans"><p><b>No.</b> Pasteit is for the Mac, and your history stays on it.</p>
+            <ul class="chips"><li>No account to make</li><li>Nothing to lose in a sync</li></ul></div>
+        </details>
+        <details>
+          <summary><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>Which permissions does it need?</summary>
+          <div class="ans"><p>Each one is optional, and each works on its own.</p>
+            <ul class="rows">
+              <li><b>Clipboard access</b><span>To see what you copy. macOS asks, and Settings shows the state.</span></li>
+              <li><b>Accessibility</b><span>To press <kbd>⌘</kbd><kbd>V</kbd> for you and run a Paste Stack.</span></li>
+              <li><b>Input Monitoring</b><span>For snippets you type, like <b>;sig</b>.</span></li>
+              <li><b>Screen Recording</b><span>Only for copying text from the screen.</span></li>
+            </ul></div>
+        </details>
+        <details>
+          <summary><span class="qi"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Does it keep my passwords?</summary>
+          <div class="ans"><p><b>No.</b> Copies that a password manager marks as secret are never kept.</p>
+            <ul class="rows">
+              <li><b>Other apps</b><span>Add any app to “Never keep copies from”.</span></li>
+              <li><b>A private moment</b><span>Pause the history with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd>, and again to resume.</span></li>
+            </ul></div>
+        </details>
+        <details>
+          <summary><span class="qi"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>Does typing a snippet touch my clipboard?</summary>
+          <div class="ans"><p>For a moment, and then it is put back:</p>
+            <ol class="steps"><li>Pasteit puts the snippet on the clipboard, marked temporary.</li><li>It pastes it where you typed the abbreviation.</li><li>It puts back what was on the clipboard before.</li></ol>
+            <p>Because it is marked temporary, the snippet never appears in your history.</p></div>
+        </details>
+        <details>
+          <summary><span class="qi"><svg viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></svg></span>Can I change the shortcuts?</summary>
+          <div class="ans"><p><b>Yes.</b> The four keys that work everywhere can each be set in Settings:</p>
+            <ul class="chips"><li>Open the clipboard</li><li>Copy text from the screen</li><li>Pause the history</li><li>Paste Stack</li></ul>
+            <p style="margin-top:12px">The keys inside the tray are shown along its bottom edge.</p></div>
+        </details>
+        <details>
+          <summary><span class="qi"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M1 19h22"/></svg></span>Which Macs does it run on?</summary>
+          <div class="ans"><ul class="chips" style="margin-top:0"><li>macOS 14 or later</li><li>Apple silicon</li><li>Intel</li><li>Liquid Glass on macOS 26</li></ul></div>
+        </details>
+        <details>
+          <summary><span class="qi"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Where is my history kept?</summary>
+          <div class="ans"><p>On your Mac, in one folder:</p>
+            <p><span class="path">~/Library/Application Support/Pasteit</span></p>
+            <p><b>Clear History</b> in the menu deletes it, pictures included. Pinned items are kept.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap closing">
+    <svg class="appicon" role="img" aria-label="Pasteit's icon"><use href="#appicon"/></svg>
+    <h2>Never lose a copy again.</h2>
+    <p>Free and open source. Everything included, and nothing leaves your Mac.</p>
+    <a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest">Download free for Mac</a>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><svg width="22" height="22" style="color:var(--ink)"><use href="#mark"/></svg>Pasteit</a>
+    <a href="docs.html">Docs</a><a href="docs.html#shortcuts">Shortcuts</a><a href="#pricing">Download</a><a href="#faq">Questions</a>
+    <span>© 2026 Pasteit</span>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  document.getElementById('theme').addEventListener('click', () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('pasteit-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  // The working demo: a small Pasteit inside the page, with made-up copies. It never reads the visitor's clipboard.
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const desk = $('desk'); if (!desk) return;
+    const tray = $('tray'), cardsEl = $('cards'), q = $('q'), count = $('count'), hint = $('hint'), toast = $('toast'), menu = $('pmenu'),
+          clipBtn = $('clipBtn'), frontApp = $('frontApp'), code = $('code'), term = $('term'), thread = $('thread'), compose = $('compose'),
+          menubar = desk.querySelector('.menubar');
+    const wins = { code: $('wCode'), term: $('wTerm'), chat: $('wChat') };
+    const touch = matchMedia('(pointer: coarse)').matches, click = touch ? 'Tap' : 'Click';
+    const apps = { Xcode: ['X', '#1e88e5'], Safari: ['S', '#1e88e5'], Photos: ['P', '#f2994a'], Preview: ['P', '#7a6cf0'], Notes: ['N', '#e9b400'], Finder: ['F', '#2f8cff'],
+                   Messages: ['M', '#2fb350'], Terminal: ['>', '#3a3a3c'], Snippet: ['✎', '#0a84ff'], Work: ['W', '#ff9f0a'] };
+    const lists = {
+      history: [
+        { kind: 'code', app: 'Xcode', age: 'now', text: 'func greet(_ name: String) -> String {\n    "Hello, \\(name)!"\n}' },
+        { kind: 'cmd', app: 'Safari', age: '2m', text: 'swift build' },
+        { kind: 'picture', app: 'Photos', age: '5m', name: 'Golden hour.png', size: '1600 × 1000', words: 'Golden hour at the beach, 7:42 PM' },
+        { kind: 'text', app: 'Notes', age: '9m', text: 'Storgatan 12\n114 51 Stockholm' },
+        { kind: 'link', app: 'Safari', age: '14m', site: 'The pricing draft', text: 'https://docs.example.com/pricing-draft?utm_source=newsletter&utm_medium=email' },
+        { kind: 'color', app: 'Preview', age: '22m', text: '#F2B705' },
+        { kind: 'text', app: 'Messages', age: '1h', text: 'Lunch at 12:30? I booked the place by the river.' },
+        { kind: 'cmd', app: 'Terminal', age: '2h', text: 'git switch -c pricing' },
+        { kind: 'files', app: 'Finder', age: 'Yesterday', files: ['Invoice-0412.pdf', 'Receipt-0412.pdf'] },
+      ],
+      snippets: [
+        { kind: 'text', app: 'Snippet', name: 'Address', trig: ';addr', text: 'Storgatan 12\n114 51 Stockholm' },
+        { kind: 'text', app: 'Snippet', name: 'Signature', trig: ';sig', text: 'Best regards,\nAnna Lindqvist' },
+        { kind: 'text', app: 'Snippet', name: 'Quick reply', trig: ';reply', text: 'Thanks for writing! I will get back to you by {date}.' },
+      ],
+      work: [
+        { kind: 'link', app: 'Work', name: 'Roadmap', site: 'Team roadmap', text: 'https://roadmap.example.com/q4?utm_campaign=team' },
+        { kind: 'cmd', app: 'Work', name: 'Ship it', text: 'git push origin pricing' },
+        { kind: 'color', app: 'Work', name: 'Ink', text: '#17150E' },
+      ],
+    };
+    const fill = (s) => s.replace(/\{date\}/g, new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }));
+    let tab = 'history', shown = [], sel = 0, front = 'code', lastAs = null, replies = 0;
+    const done = new Set(); // what the visitor has tried so far: paste, switch, as, snippet, sent
+
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    const pt = () => menubar.getBoundingClientRect().height / 37; // the menu bar is 37 points tall at every size
+    const isOpen = () => !tray.classList.contains('closed');
+    const appOf = (w) => wins[w].dataset.app;
+    const isCode = (item) => item.kind === 'code' || item.kind === 'cmd';
+    let toastTimer;
+    function say(text) {
+      toast.querySelector('span').textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // Colours, changed as the app changes them: lighter and darker by 12% lightness, the opposite turns the hue half way round
+    const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const hexOf = (rgb) => '#' + rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    function hslOf([r, g, b]) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+      let h = 0, s = 0;
+      if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+      return [h, s, l];
+    }
+    function fromHsl(h, s, l) {
+      l = Math.max(0, Math.min(1, l));
+      const a = s * Math.min(l, 1 - l), k = (n) => (n + h / 30) % 12;
+      return [0, 8, 4].map((n) => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+    }
+    const shifted = (hex, turn, light) => { const [h, s, l] = hslOf(rgbOf(hex)); return hexOf(fromHsl((h + turn) % 360, s, l + light)); };
+    const inkFor = (hex) => { const [r, g, b] = rgbOf(hex); return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#17150e' : '#fff'; };
+
+    // Paste as…: a few of the app's 39 changes, each with what it gives for this copy
+    const words = (s) => s.match(/[\p{L}\p{N}]+/gu) || [];
+    const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    const base64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+    const untracked = (u) => { const x = new URL(u); [...x.searchParams.keys()].filter((k) => /^(utm_|fbclid$|gclid$)/.test(k)).forEach((k) => x.searchParams.delete(k)); return x.toString(); };
+    function changes(item) {
+      const t = item.text;
+      if (item.kind === 'color') {
+        const rgb = rgbOf(t), [h, s, l] = hslOf(rgb), f = (v) => (v / 255).toFixed(3);
+        return [['Colour', [['As RGB', `rgb(${rgb.join(', ')})`], ['As HSL', `hsl(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`],
+          ['As SwiftUI', `Color(red: ${f(rgb[0])}, green: ${f(rgb[1])}, blue: ${f(rgb[2])})`], ['Lighter', shifted(t, 0, .12)], ['Darker', shifted(t, 0, -.12)], ['Opposite', shifted(t, 180, 0)]]]];
+      }
+      if (item.kind === 'picture') return [['Picture', [['As a File', item.name], ['The Words in It', item.words]]]];
+      if (item.kind === 'files') return [['Files', [['Paths', item.files.map((f) => '~/Documents/' + f).join('\n')], ['Names', item.files.join(', ')]]]];
+      if (item.kind === 'link') {
+        const clean = untracked(t);
+        return [['Link', [['Remove Tracking from a Link', clean], ['As a Markdown Link', `[${item.site}](${clean})`], ['Just the Domain', new URL(t).hostname]]],
+                ['Wrap and encode', [['In “Straight” Double Quotes', `"${t}"`], ['URL-Encode', encodeURIComponent(t)]]]];
+      }
+      const plain = fill(t), lines = plain.split('\n');
+      return [
+        ['Case', [['UPPERCASE', plain.toUpperCase()], ['lowercase', plain.toLowerCase()], ['Title Case', plain.toLowerCase().replace(/(^|[\s\-_(])(\p{L})/gu, (m, a, c) => a + c.toUpperCase())],
+                  ['snake_case', words(plain).map((w) => w.toLowerCase()).join('_')], ['camelCase', words(plain).map((w, i) => (i ? cap(w) : w.toLowerCase())).join('')]]],
+        ['Lines', [['Join Into One Line', lines.map((l) => l.trim()).filter(Boolean).join(' ')]]],
+        ['Wrap', [['In “Straight” Double Quotes', `"${plain}"`], ['As a Markdown Code Block', '```\n' + plain + '\n```']]],
+        ['Encode and Decode', [['URL-Encode', encodeURIComponent(plain)], ['Base64-Encode', base64(plain)]]],
+      ];
+    }
+
+    // The cards
+    function matches(item, needle) {
+      if (!needle) return true;
+      const hay = [item.text, item.app, item.site, item.name, item.trig, item.words, item.kind === 'color' ? 'colour color' : item.kind === 'cmd' ? 'command' : item.kind, ...(item.files || [])].join(' ').toLowerCase();
+      return needle.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
+    }
+    function body(item) {
+      const b = el('span', 'dbody');
+      if (item.kind === 'link') b.append(el('span', 'site', item.site), el('span', 'url', new URL(item.text).hostname));
+      else if (item.kind === 'color') { const s = el('span', 'dswatch', item.text); s.style.background = item.text; s.style.color = inkFor(item.text); b.append(s); }
+      else if (item.kind === 'picture') b.append(el('span', 'dpic'));
+      else if (item.kind === 'files') { b.classList.add('files'); item.files.forEach((f) => b.append(el('span', 'file', f))); }
+      else { b.textContent = item.text; if (isCode(item)) b.classList.add('code'); else if (item.text.length < 24) b.classList.add('big'); }
+      return b;
+    }
+    function foot(item) {
+      if (item.kind === 'link') return 'Link';
+      if (item.kind === 'color') return 'Colour';
+      if (item.kind === 'cmd') return 'Command';
+      if (item.kind === 'picture') return item.size;
+      if (item.kind === 'files') return item.files.length + ' files';
+      const lines = item.text.split('\n').length;
+      return lines > 1 ? lines + ' lines' : item.text.length + ' characters';
+    }
+    function render(keepSel) {
+      const needle = q.value.trim();
+      shown = lists[tab].filter((it) => matches(it, needle));
+      sel = keepSel ? Math.min(sel, Math.max(0, shown.length - 1)) : 0;
+      cardsEl.replaceChildren();
+      if (!shown.length) cardsEl.append(el('p', 'dt-empty', `Nothing matches “${needle}”.`));
+      shown.forEach((item, i) => {
+        const c = el('button', 'dcard');
+        c.type = 'button'; c.setAttribute('role', 'option'); c.dataset.i = i;
+        c.setAttribute('aria-selected', String(i === sel)); c.tabIndex = i === sel ? 0 : -1;
+        const [letter, ac] = apps[item.app] || ['•', '#999'];
+        c.style.setProperty('--ac', ac);
+        const band = el('span', 'dband'); band.append(el('span', 'dapp', letter), item.age ? item.app : item.name, item.trig ? el('span', 'dtrig', item.trig) : el('span', 'dage', item.age || ''));
+        const f = el('span', 'dfoot'); f.append(el('span', null, foot(item)));
+        if (i < 9) f.append(el('span', 'dnum', '⌘' + (i + 1)));
+        c.append(band, body(item), f);
+        c.setAttribute('aria-label', `${item.name || item.app}: ${item.kind === 'picture' ? item.name : item.kind === 'files' ? item.files.join(', ') : item.text}`);
+        cardsEl.append(c);
+      });
+      const total = lists[tab].length;
+      count.textContent = needle ? `${shown.length} of ${total}` : `${total} ${tab === 'history' ? 'copies' : tab}`;
+    }
+    function choose(i, focus) {
+      if (!shown.length) return;
+      sel = Math.max(0, Math.min(shown.length - 1, i));
+      cardsEl.querySelectorAll('.dcard').forEach((c, n) => { c.setAttribute('aria-selected', String(n === sel)); c.tabIndex = n === sel ? 0 : -1; });
+      const c = cardsEl.children[sel], pad = 18 * pt(), l = c.offsetLeft, r = l + c.offsetWidth;
+      if (l - pad < cardsEl.scrollLeft) cardsEl.scrollTo({ left: l - pad, behavior: 'smooth' });
+      else if (r + pad > cardsEl.scrollLeft + cardsEl.clientWidth) cardsEl.scrollTo({ left: r + pad - cardsEl.clientWidth, behavior: 'smooth' });
+      if (focus) c.focus({ preventScroll: true });
+    }
+    function setTab(name) {
+      tab = name;
+      tray.querySelectorAll('.dt-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+      q.value = ''; render(); cardsEl.scrollTo({ left: 0 });
+    }
+
+    // The guide: one hint at a time, each gone once its step has been tried
+    let hintTimer, hintNow = '';
+    function guide() {
+      const open = isOpen();
+      let text = '', at = 'tray';
+      if (!menu.hidden) text = '';
+      else if (open && !done.has('paste')) text = `${click} a card to paste it into ${appOf(front)}`;
+      else if (!open && !done.has('switch')) { text = `${click} Messages: your next paste goes there`; at = 'chat'; }
+      else if (open && !done.has('as')) text = touch ? 'Tap “Paste as…” to change it as you paste' : 'Right-click a card to change it as you paste';
+      else if (!open && done.has('as') && !done.has('snippet')) { text = `${click} here and type ;addr`; at = 'compose'; }
+      else if (!open && done.has('snippet') && !done.has('sent')) { text = touch ? 'Tap the arrow to send it' : 'Press Return to send it'; at = 'compose'; }
+      else if (!open) { text = touch ? 'Tap the paper clip to open the tray' : 'Click the paper clip, or press ⌃⌥V'; at = 'clip'; }
+      const place = () => {
+        hint.textContent = text; hint.dataset.at = at;
+        if (at === 'tray') hint.style.left = hint.style.top = '';
+        else {
+          const d = desk.getBoundingClientRect(), r = (at === 'clip' ? clipBtn : at === 'chat' ? thread : compose).getBoundingClientRect();
+          hint.style.left = r.left + r.width / 2 - d.left + 'px';
+          hint.style.top = (at === 'clip' ? r.bottom - d.top + 12 * pt() : at === 'chat' ? r.top - d.top + r.height / 2 : r.top - d.top - 12 * pt()) + 'px';
+        }
+        hint.classList.remove('gone');
+      };
+      clearTimeout(hintTimer);
+      const key = text && text + '|' + at;
+      if (!key) { hint.classList.add('gone'); hintNow = ''; return; }
+      if (key === hintNow) { place(); return; } // the same hint: only its place may have changed (a resize)
+      const wasGone = hint.classList.contains('gone');
+      hintNow = key;
+      hint.classList.add('gone');
+      hintTimer = setTimeout(place, wasGone ? 0 : 230);
+    }
+
+    // Windows: the one you clicked is in front, and that is where a paste goes
+    function bringToFront(which) {
+      if (which !== front) done.add('switch');
+      front = which;
+      for (const [k, w] of Object.entries(wins)) w.classList.toggle('front', k === which);
+      frontApp.textContent = appOf(which);
+    }
+    for (const [k, w] of Object.entries(wins)) w.addEventListener('pointerdown', () => { bringToFront(k); guide(); });
+
+    // The tray
+    function openTray(open) {
+      const hadFocus = tray.contains(document.activeElement);
+      tray.classList.toggle('closed', !open);
+      tray.inert = !open;
+      clipBtn.setAttribute('aria-pressed', String(open));
+      clipBtn.classList.toggle('pulse', !open);
+      closeMenu();
+      if (open) { q.value = ''; render(); cardsEl.scrollTo({ left: 0 }); }
+      else if (hadFocus) clipBtn.focus({ preventScroll: true });
+      guide();
+    }
+    clipBtn.addEventListener('click', () => { openTray(!isOpen()); if (isOpen()) choose(sel, true); });
+
+    // Xcode: pasted lines go in at the caret, code in colour
+    const TOKENS = /("(?:[^"\\]|\\.)*")|(\/\/.*$)|\b(import|func|let|var|struct|class|enum|return|if|else|guard|for|in|while|switch|case|true|false|nil|self|some|static|private)\b|\b([A-Z]\w*)\b|\b(\d+(?:\.\d+)?)\b/g;
+    function highlight(line) {
+      let out = '', last = 0;
+      for (const m of line.matchAll(TOKENS)) {
+        out += esc(line.slice(last, m.index)) + `<span class="${m[1] ? 's' : m[2] ? 'c' : m[3] ? 'k' : m[4] ? 't' : 'n'}">${esc(m[0])}</span>`;
+        last = m.index + m[0].length;
+      }
+      return out + esc(line.slice(last));
+    }
+    function toCode(item, text) {
+      const caret = code.querySelector('.caret'), indent = '    ', swatch = item.kind === 'color' && /^#[0-9A-F]{6}$/i.test(text);
+      text.split('\n').forEach((line, i) => {
+        const ln = el('div', 'ln new'), span = el('span');
+        ln.style.animationDelay = `${i * 90}ms, ${i * 90}ms`;
+        if (swatch) { const s = el('span', 'sw'); s.style.background = text; span.append(indent, s, text); }
+        else if (isCode(item)) span.innerHTML = indent + highlight(line);
+        else span.textContent = indent + line;
+        ln.append(el('i'), span);
+        code.insertBefore(ln, caret);
+      });
+      [...code.children].forEach((l, n) => { l.firstElementChild.textContent = n + 1; });
+      code.scrollTop = Math.max(0, caret.offsetTop + caret.offsetHeight - code.clientHeight + 10);
+    }
+
+    // Terminal: a paste is typed at the prompt; a command it knows runs
+    const RUNS = {
+      'swift build': [['dim', 'Building for debugging...'], ['dim', '[3/3] Compiling Greeting.swift'], ['ok', 'Build complete! (2.31s)']],
+      'git switch -c pricing': [['', "Switched to a new branch 'pricing'"]],
+      'git push origin pricing': [['dim', 'To github.com:example/greeting.git'], ['', ' * [new branch]      pricing -> pricing']],
+    };
+    function toTerm(text) {
+      const line = term.lastElementChild, cmd = line.querySelector('.cmd');
+      cmd.textContent += text.replace(/\s*\n\s*/g, ' ');
+      const out = RUNS[cmd.textContent.trim()];
+      if (!out) return;
+      line.querySelector('.cur').remove();
+      const later = (n, cls, t) => { const d = el('div', (cls + ' later').trim(), t); d.style.animationDelay = n * 380 + 'ms'; term.append(d); return d; };
+      out.forEach(([cls, t], i) => later(i + 1, cls, t));
+      later(out.length + 1, '').append(el('span', 'pr', 'greeting %'), ' ', el('span', 'cmd'), el('span', 'cur'));
+      while (term.children.length > 24) term.firstElementChild.remove();
+    }
+
+    // Messages: a paste goes to Priya as a bubble, and she answers the first few
+    const ANSWERS = { addr: 'Perfect, see you Saturday 🙌', picture: 'Wow, that sky 😍', link: 'Got it, reading it now 👀', code: 'Ha, ship it 🚀', cmd: 'Ha, ship it 🚀' };
+    function fit() { while (thread.scrollHeight > thread.clientHeight + 1 && thread.children.length > 1) thread.firstElementChild.remove(); }
+    function send(bubble, about) {
+      thread.querySelector('.delivered')?.remove();
+      thread.append(bubble, el('div', 'delivered', 'Delivered'));
+      fit();
+      if (replies >= 3) return;
+      replies++;
+      const dots = el('div', 'bub in typing'); dots.append(el('i'), el('i'), el('i'));
+      setTimeout(() => { thread.append(dots); fit(); }, 800);
+      setTimeout(() => { dots.replaceWith(el('div', 'bub in reply', ANSWERS[about] || '👍')); fit(); }, 2300);
+    }
+    function toChat(item, text) {
+      let b;
+      if (item.kind === 'picture' && text === item.name) { b = el('div', 'bub out photo'); b.append(el('span', 'pic')); }
+      else if (/^https?:\/\/\S+$/.test(text)) { const host = new URL(text).hostname; b = el('div', 'bub out rich'); b.append(el('span', 'lpimg'), el('b', null, item.site || host), el('small', null, host)); }
+      else if (item.kind === 'color' && /^#[0-9A-F]{6}$/i.test(text)) { b = el('div', 'bub out'); const s = el('span', 'sw'); s.style.background = text; b.append(s, text); }
+      else if (item.kind === 'files' && text === item.files.join('\n')) { b = el('div', 'bub out files'); item.files.forEach((f) => b.append(el('span', 'file', f))); }
+      else b = el('div', 'bub out' + (isCode(item) ? ' mono' : ''), text);
+      send(b, /Storgatan/.test(text) ? 'addr' : item.kind);
+    }
+
+    function paste(item, text, how) {
+      done.add('paste'); if (how) done.add('as');
+      if (text == null) text = item.kind === 'picture' ? item.name : item.kind === 'files' ? item.files.join('\n') : fill(item.text);
+      const into = front;
+      if (into === 'code') toCode(item, text);
+      else if (into === 'term') toTerm(text);
+      else toChat(item, text);
+      openTray(false);
+      say(`${how ? how + ', pasted' : 'Pasted'} into ${appOf(into)}`);
+    }
+
+    // Paste as…
+    function closeMenu() { if (!menu.hidden) { menu.hidden = true; menu.replaceChildren(); guide(); } }
+    function openMenu(i) {
+      const item = shown[i]; if (!item) return;
+      choose(i);
+      const plain = item.kind === 'text' || isCode(item) ? fill(item.text) : item.text;
+      const groups = changes(item);
+      menu.replaceChildren();
+      const add = (label, result, title) => {
+        const b = el('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
+        const same = result === plain;
+        b.append(el('b', null, title || label), el('em', null, same ? 'no change' : result.replace(/https?:\/\//g, '').replace(/\n/g, ' ⏎ ')));
+        b.disabled = same;
+        b.addEventListener('click', () => { lastAs = label; closeMenu(); paste(item, result, label); });
+        menu.append(b);
+      };
+      const again = lastAs && groups.flatMap((g) => g[1]).find(([label]) => label === lastAs);
+      if (again) { add(again[0], again[1], 'Again: ' + again[0]); menu.append(el('hr')); }
+      groups.forEach(([head, rows], n) => { if (n) menu.append(el('hr')); menu.append(el('div', 'mh', head)); rows.forEach(([label, result]) => add(label, result)); });
+      menu.hidden = false;
+      guide();
+      // Above the card, kept inside the screen
+      const d = desk.getBoundingClientRect(), r = cardsEl.children[i].getBoundingClientRect(), m = menu.getBoundingClientRect();
+      menu.style.left = Math.max(8, Math.min(r.left - d.left, d.width - m.width - 8)) + 'px';
+      menu.style.top = Math.max(42 * pt(), r.top - d.top - m.height - 8 * pt()) + 'px';
+      menu.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+    }
+    menu.addEventListener('keydown', (e) => {
+      const items = [...menu.querySelectorAll('button:not([disabled])')], at = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); choose(sel, true); }
+    });
+    document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+
+    // Mouse, touch and keys in the tray
+    cardsEl.addEventListener('click', (e) => { const c = e.target.closest('.dcard'); if (c) { choose(+c.dataset.i); paste(shown[sel]); } });
+    cardsEl.addEventListener('contextmenu', (e) => { const c = e.target.closest('.dcard'); if (c) { e.preventDefault(); openMenu(+c.dataset.i); } });
+    tray.querySelectorAll('.dt-tab').forEach((t) => t.addEventListener('click', () => setTab(t.dataset.tab)));
+    tray.querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => {
+      if (!shown[sel] && b.dataset.do !== 'close') return;
+      if (b.dataset.do === 'paste') paste(shown[sel]);
+      else if (b.dataset.do === 'as') openMenu(sel);
+      else openTray(false);
+    }));
+    q.addEventListener('input', () => render());
+    tray.addEventListener('keydown', (e) => {
+      if (!menu.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); if (q.value) { q.value = ''; render(); } else openTray(false); return; }
+      const inField = e.target === q;
+      if (!inField && !e.target.closest('.dcard')) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); choose(sel + (e.key === 'ArrowRight' ? 1 : -1), !inField); }
+      else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); if (e.altKey) openMenu(sel); else paste(shown[sel]); }
+      else if (e.metaKey && /^[1-9]$/.test(e.key) && shown[+e.key - 1]) { e.preventDefault(); choose(+e.key - 1); paste(shown[sel]); }
+      else if (!inField && e.key.length === 1 && e.key !== ' ' && !e.metaKey && !e.ctrlKey && !e.altKey) q.focus({ preventScroll: true }); // typing searches, as in the app
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!e.ctrlKey || !e.altKey || e.metaKey || e.code !== 'KeyV') return;
+      e.preventDefault(); openTray(!isOpen()); if (isOpen()) choose(sel, true);
+    });
+
+    // Copy something in the demo and it becomes the first card, as it would on your Mac
+    desk.addEventListener('copy', () => {
+      const s = getSelection(), text = String(s).trim(), node = s.anchorNode;
+      if (!text || !node) return;
+      const w = (node.nodeType === 1 ? node : node.parentElement).closest('.w');
+      lists.history = [{ kind: w === wins.code ? 'code' : 'text', app: w ? w.dataset.app : 'Notes', age: 'now', text }, ...lists.history.filter((it) => it.text !== text)];
+      if (tab === 'history') render();
+      say('Copied. It is the first card now');
+    });
+
+    // The message box: snippets typed there (;addr, ;sig, ;reply), Return or the arrow sends
+    function sendCompose() {
+      const t = compose.innerText.trim();
+      if (!t) return;
+      compose.textContent = '';
+      done.add('sent');
+      send(el('div', 'bub out', t), /Storgatan/.test(t) ? 'addr' : 'text');
+      guide();
+    }
+    compose.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendCompose(); } });
+    $('sendBtn').addEventListener('click', sendCompose);
+    compose.addEventListener('focus', () => { bringToFront('chat'); guide(); });
+    compose.addEventListener('blur', guide);
+    compose.addEventListener('input', () => {
+      const s = getSelection();
+      if (!s.rangeCount || !s.isCollapsed) return;
+      const node = s.anchorNode, at = s.anchorOffset;
+      if (!node || node.nodeType !== Node.TEXT_NODE) return;
+      const before = node.data.slice(0, at);
+      for (const snip of lists.snippets) {
+        if (!before.endsWith(snip.trig)) continue;
+        const start = at - snip.trig.length;
+        if (start > 0 && !/\s/.test(before[start - 1])) continue; // only at the start of a word
+        const r = document.createRange(); r.setStart(node, start); r.setEnd(node, at);
+        s.removeAllRanges(); s.addRange(r);
+        document.execCommand('insertText', false, fill(snip.text));
+        done.add('snippet'); guide();
+        say(`${snip.trig} typed your ${snip.name.toLowerCase()}`);
+        break;
+      }
+    });
+
+    addEventListener('resize', () => { closeMenu(); guide(); });
+    render();
+    guide();
+  })();
+
+  // The cards in the hero lean toward the pointer, and take you to the demo when clicked
+  (() => {
+    const art = document.getElementById('art'); if (!art) return;
+    const floats = [...art.querySelectorAll('.float')];
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer: fine)').matches) {
+      const pos = floats.map(() => ({ x: 0, y: 0, tx: 0, ty: 0 }));
+      let frame = 0, last = 0;
+      const step = (now) => {
+        const k = 1 - Math.pow(.88, Math.min(64, now - (last || now - 16.7)) / 16.7); // the same pace at 60 and 120 frames a second
+        last = now;
+        let moving = false;
+        floats.forEach((f, i) => {
+          const p = pos[i];
+          p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k;
+          if (Math.abs(p.tx - p.x) > .05 || Math.abs(p.ty - p.y) > .05) moving = true;
+          f.style.transform = `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0)`;
+        });
+        frame = moving ? requestAnimationFrame(step) : (last = 0);
+      };
+      const aim = (x, y) => {
+        floats.forEach((f, i) => { const d = +f.dataset.depth || 20; pos[i].tx = x * d; pos[i].ty = y * d; });
+        if (!frame) frame = requestAnimationFrame(step);
+      };
+      const hero = document.querySelector('.hero');
+      hero.addEventListener('pointermove', (e) => { const r = art.getBoundingClientRect(); aim((e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); });
+      hero.addEventListener('pointerleave', () => aim(0, 0));
+    }
+    floats.forEach((f) => f.addEventListener('click', () => document.getElementById('try').scrollIntoView()));
+  })();
+
+  // What you'd pay over the years
+  (() => {
+    const years = document.getElementById('years'); if (!years) return;
+    const price = { pastepal: () => 14.99, pastebot: (n) => 39 + 19 * (n - 1), paste: (n) => 29.99 * n };
+    const rows = [...document.querySelectorAll('#bars .row')], money = (v) => '$' + v.toFixed(2);
+    function update() {
+      const n = +years.value, costs = rows.map((r) => (r.dataset.app ? price[r.dataset.app](n) : 0)), top = Math.max(...costs);
+      rows.forEach((r, i) => { r.querySelector('.fill').style.setProperty('--w', (costs[i] / top * 100).toFixed(1) + '%'); r.querySelector('b').textContent = costs[i] ? money(costs[i]) : 'Free'; });
+      document.getElementById('yearsText').textContent = n === 1 ? '1 year' : n + ' years';
+      document.getElementById('saved').textContent = `Over ${n === 1 ? 'a year' : n + ' years'}, Paste would cost ${money(price.paste(n))} and Pastebot ${money(price.pastebot(n))}. Pasteit stays free.`;
+    }
+    years.addEventListener('input', update); update();
+  })();
+</script>
+</body>
+</html>

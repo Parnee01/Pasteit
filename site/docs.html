@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>try { const t = localStorage.getItem('pasteit-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasteit Help</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2221%22 height=%2221%22 rx=%225.5%22 fill=%22%23f2b705%22/%3E%3Cpath d=%22M16.4 11.6l-4.6 4.6a2.6 2.6 0 0 1-3.7-3.7l4.6-4.6a1.7 1.7 0 0 1 2.5 2.5l-4.6 4.5a.9.9 0 0 1-1.2-1.2l4-4%22 fill=%22none%22 stroke=%22%2317150e%22 stroke-width=%221.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<meta name="description" content="How to use Pasteit, the clipboard manager for macOS: the tray, search, pinboards, snippets, Paste Stack, Paste as… and every setting, in plain language.">
+<style>
+  :root {
+    --paper: #fbfaf6; --panel: #f4f1e6; --line: #e7e3d3; --ink: #17150e; --ink-2: #45402f; --muted: #767059;
+    --sun-ink: #946500; --sun-soft: #fff3c4; --block: #e2dcc6;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --paper: #100f0b; --panel: #1a1810; --line: #2b2818; --ink: #f5f3ea; --ink-2: #d2cdb8; --muted: #968f74;
+    --sun-ink: #ffd24a; --sun-soft: #2b2410; --block: #4a4635;
+    color-scheme: dark;
+  } }
+  :root[data-theme="dark"] {
+    --paper: #100f0b; --panel: #1a1810; --line: #2b2818; --ink: #f5f3ea; --ink-2: #d2cdb8; --muted: #968f74;
+    --sun-ink: #ffd24a; --sun-soft: #2b2410; --block: #4a4635;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { overscroll-behavior: none; } /* no elastic bounce at the ends of the page */
+  .side, .toc, .scroll { overscroll-behavior: contain; } /* nor in the columns that scroll on their own, or chained into the page */
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--sun-ink); outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif; }
+  /* Selecting text: the site's yellow, on the words only */
+  ::selection { background: color-mix(in srgb, #f7c948 46%, var(--paper)); color: inherit; } /* solid, so two lines' highlights don't darken where they overlap */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) ::selection { background: color-mix(in srgb, #f7c948 66%, var(--paper)); } }
+  :root[data-theme="dark"] ::selection { background: color-mix(in srgb, #f7c948 66%, var(--paper)); }
+
+  /* Top bar, the same as the landing page's */
+  .nav { position: sticky; top: 0; z-index: 30; height: 60px; display: flex; align-items: center; gap: 28px; padding-inline: 24px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 18px; letter-spacing: -.02em; text-decoration: none; }
+  .brand small { font-weight: 500; color: var(--muted); font-size: 15px; letter-spacing: 0; padding-left: 10px; border-left: 1px solid var(--line); }
+  .nav nav { display: flex; gap: 24px; font-size: 15px; color: var(--ink-2); }
+  .nav nav a { text-decoration: none; }
+  .nav nav a:hover { color: var(--ink); }
+  .nav .end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .round { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
+  .menu-button { display: none; }
+  .get { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 14px; text-decoration: none; }
+
+  /* Three columns: topics, the page, and what's on it */
+  .layout { display: grid; grid-template-columns: 264px minmax(0, 1fr) 220px; max-width: 1360px; margin: 0 auto; }
+  .side { position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; padding: 22px 18px 40px 24px; border-right: 1px solid var(--line); }
+  .search { position: relative; margin-bottom: 18px; }
+  .search input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: 14.5px; padding: 0 36px 0 34px; }
+  .search input::placeholder { color: var(--muted); }
+  .search svg { position: absolute; left: 11px; top: 11px; color: var(--muted); }
+  .search kbd { position: absolute; right: 8px; top: 8px; }
+  .search input:not(:placeholder-shown) + kbd { display: none; }
+  .side h4 { margin: 18px 0 6px; padding-left: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .side a { display: block; padding: 5px 10px; border-radius: 7px; font-size: 14.5px; color: var(--ink-2); text-decoration: none; line-height: 1.4; }
+  .side a:hover { background: var(--panel); color: var(--ink); }
+  .side a[aria-current="page"] { background: var(--sun-soft); color: var(--sun-ink); font-weight: 600; }
+  .side .nothing { padding: 6px 10px; font-size: 14px; color: var(--muted); }
+  .side .hit { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+  .side .hit mark { background: none; color: var(--ink); font-weight: 600; }
+
+  main { padding: 40px 56px 80px; min-width: 0; }
+  article { max-width: 720px; scroll-margin-top: 100px; }
+  .js article:not(.on) { display: none; }
+  .crumb { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+  article h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.035em; margin: 0 0 14px; }
+  article .intro { font-size: 19px; line-height: 1.55; color: var(--ink-2); margin: 0 0 28px; }
+  article h2 { font-size: 24px; letter-spacing: -.02em; line-height: 1.25; margin: 44px 0 10px; scroll-margin-top: 80px; }
+  article h3 { font-size: 18px; margin: 28px 0 6px; scroll-margin-top: 80px; }
+  article p, article li { color: var(--ink-2); }
+  article p { margin: 0 0 14px; }
+  article ul, article ol { padding-left: 22px; margin: 0 0 16px; }
+  article li { margin-bottom: 6px; }
+  article li::marker { color: var(--muted); }
+  article strong { color: var(--ink); font-weight: 600; }
+  article a { color: var(--sun-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  kbd { font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; margin: 0 1px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line); color: var(--ink); vertical-align: 1px; }
+  .path { font-weight: 600; color: var(--ink); }
+
+  .note { border-left: 3px solid var(--sun-ink); background: var(--panel); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 18px 0 22px; }
+  .note p:last-child { margin: 0; }
+  .note b { color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 22px; font-size: 15px; }
+  th { text-align: left; font-weight: 600; color: var(--ink); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--ink); }
+  td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
+  td:first-child { color: var(--ink); }
+  td.keys { white-space: nowrap; width: 38%; }
+  .scroll { overflow-x: auto; }
+
+  /* Layout pictures */
+  .layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 18px 0 26px; }
+  .layouts figure { margin: 0; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .layouts svg { display: block; width: 100%; height: auto; margin-bottom: 10px; }
+  #shapes svg { height: 92px; }
+  .layouts figcaption { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+  .layouts figcaption b { display: flex; justify-content: space-between; align-items: center; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  .pic .tile { fill: var(--block); }
+  .pic .main { fill: url(#slopeFill); }
+  .pic .screen { fill: none; stroke: var(--line); }
+  .pic .front { fill: url(#slopeFill); stroke: var(--paper); stroke-width: 3; paint-order: stroke; }
+
+  /* Previous and next: the site's own buttons, an outlined back and a solid next. The first and last pages have one only. */
+  .pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .pager a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 100%; padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 15px; line-height: 1.25; text-decoration: none; transition: background .15s, box-shadow .15s; }
+  .pager .prev { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .pager .prev:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
+  .pager .next { margin-left: auto; background: var(--ink); color: var(--paper); }
+  .pager .next:hover { background: color-mix(in srgb, var(--ink) 85%, var(--sun-ink)); }
+  .pager em { font-style: normal; font-weight: 400; opacity: .65; }
+
+  .toc { position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; padding: 44px 24px 40px 8px; font-size: 14px; }
+  .toc h4 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .toc a { display: block; padding: 4px 0 4px 12px; border-left: 1px solid var(--line); color: var(--muted); text-decoration: none; line-height: 1.4; }
+  .toc a:hover { color: var(--ink); }
+  .toc a.here { color: var(--ink); border-left: 2px solid var(--sun-ink); padding-left: 11px; }
+
+  @media (max-width: 1180px) { .layout { grid-template-columns: 250px minmax(0, 1fr); } .toc { display: none; } main { padding-inline: 44px; } }
+  @media (max-width: 820px) {
+    .layout { display: block; }
+    .nav nav, .get { display: none; }
+    .menu-button { display: grid; }
+    .side { position: fixed; z-index: 25; top: 60px; left: 0; width: min(320px, 86vw); background: var(--paper); transform: translateX(-102%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s; box-shadow: 0 10px 40px rgba(0, 0, 0, .18); }
+    body.menu-open .side { transform: none; visibility: visible; transition-delay: 0s; }
+    main { padding: 28px 18px 60px; }
+    article h1 { font-size: 32px; }
+    .pager { flex-direction: column-reverse; align-items: stretch; }
+    .pager a { justify-content: center; text-align: center; }
+    .pager .next { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .side { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="slopeFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eead00"/><stop offset="1" stop-color="#fbdc6b"/></linearGradient>
+    <symbol id="mark" viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="currentColor"/><path d="M16.4 11.6l-4.6 4.6a2.6 2.6 0 0 1-3.7-3.7l4.6-4.6a1.7 1.7 0 0 1 2.5 2.5l-4.6 4.5a.9.9 0 0 1-1.2-1.2l4-4" fill="none" stroke="url(#slopeFill)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="clip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <linearGradient id="aiBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe372"/><stop offset=".5" stop-color="#f9c623"/><stop offset="1" stop-color="#eda600"/></linearGradient>
+    <linearGradient id="aiGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="aiCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f3eedf"/></linearGradient>
+    <symbol id="appicon" viewBox="0 0 120 120">
+      <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#aiBg)"/>
+      <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#aiGloss)"/>
+      <rect x="4.5" y="4.5" width="111" height="111" rx="25.5" fill="none" stroke="#fff" stroke-opacity=".45"/>
+      <g transform="rotate(-7 60 66)">
+        <rect x="30" y="34" width="60" height="70" rx="10" fill="#8a5a00" opacity=".22"/>
+        <rect x="30" y="30" width="60" height="70" rx="10" fill="url(#aiCard)"/>
+        <rect x="40" y="54" width="40" height="6" rx="3" fill="#ecdcae"/>
+        <rect x="40" y="66" width="31" height="6" rx="3" fill="#ecdcae"/>
+        <rect x="40" y="78" width="36" height="6" rx="3" fill="#ecdcae"/>
+      </g>
+      <path transform="translate(66 13) rotate(9)" d="M5 30V12a3.5 3.5 0 0 1 7 0V40a6 6 0 0 1-12 0V8a8 8 0 0 1 16 0V36" fill="none" stroke="#3b2c05" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <button class="round menu-button" id="menu" aria-label="Show topics" aria-controls="side" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <a class="brand" href="index.html"><svg width="24" height="24" style="color:var(--ink)"><use href="#mark"/></svg>Pasteit<small>Help</small></a>
+  <nav aria-label="Site"><a href="index.html">Home</a><a href="#shortcuts">Shortcuts</a><a href="index.html#pricing">Pricing</a></nav>
+  <div class="end">
+    <button class="round" id="theme" aria-label="Switch between light and dark"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+    <a class="get" href="index.html#pricing">Get Pasteit</a>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side" id="side" aria-label="Topics">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="Search help" aria-label="Search help" autocomplete="off">
+      <kbd>/</kbd>
+    </div>
+    <div id="topics"></div>
+  </aside>
+
+  <main id="main">
+
+<!-- ───────────────────────── Getting started ───────────────────────── -->
+<article id="start" data-group="Getting started" data-title="Welcome to Pasteit">
+  <div class="crumb">Getting started</div>
+  <h1>Welcome to Pasteit</h1>
+  <p class="intro">Pasteit keeps everything you copy on your Mac. Press a key, pick a card, and it's pasted into the app you were using. It also types your snippets for you: write a short abbreviation in any app and the full text takes its place.</p>
+
+  <h2 id="start-menu">The menu bar icon</h2>
+  <p>Pasteit lives in the menu bar, as a paper clip. Click it for the recent copies, your pinboards, <strong>Copy Text from the Screen…</strong>, <strong>Start Paste Stack</strong>, <strong>Pause Clipboard History</strong>, <strong>New Snippet…</strong>, Settings and Quit. It has no Dock icon and no window until you ask for one.</p>
+  <p>The icon is dimmed while the history is paused.</p>
+
+  <h2 id="start-minute">The basics in a minute</h2>
+  <ul>
+    <li><strong>Copy as you always do.</strong> Pasteit notices, and keeps it.</li>
+    <li><strong>Open the tray</strong> with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd>. Your recent copies are cards, newest first.</li>
+    <li><strong>Choose with the arrows</strong> and press <kbd>↩</kbd>, or press <kbd>⌘</kbd><kbd>1</kbd> to <kbd>⌘</kbd><kbd>9</kbd> to paste one at once. The card goes into the app you were in.</li>
+    <li><strong>Type to search.</strong> The search box already has the keyboard.</li>
+    <li><strong>Pin what you reuse</strong> with <kbd>⌘</kbd><kbd>P</kbd>. Pinned items stay, on coloured pinboards.</li>
+    <li><strong>Forget a key?</strong> They're written along the bottom of the tray.</li>
+    <li><strong>The key symbols:</strong> <kbd>⌃</kbd> Control, <kbd>⌥</kbd> Option, <kbd>⇧</kbd> Shift, <kbd>⌘</kbd> Command.</li>
+  </ul>
+  <div class="note"><p><b>Everything stays on your Mac.</b> Pasteit has no account, no analytics and no sync service. Nothing you copy is sent anywhere.</p></div>
+
+  <h2 id="start-next">Where to go next</h2>
+  <p>If you've just installed Pasteit, start with <a href="#install">Install and permissions</a>. To learn the tray, read <a href="#tray">The tray</a>. For the full list of keys, see <a href="#shortcuts">Keyboard shortcuts</a>.</p>
+</article>
+
+<article id="install" data-group="Getting started" data-title="Install and permissions">
+  <div class="crumb">Getting started</div>
+  <h1>Install and permissions</h1>
+  <p class="intro">Pasteit needs macOS 14 or later, on an Apple silicon or Intel Mac. It asks macOS for four permissions, and each is used for one thing.</p>
+
+  <h2 id="install-download">Download</h2>
+  <p>Download <strong>Pasteit-&lt;version&gt;.dmg</strong> from <a href="https://github.com/Parnee01/Pasteit/releases/latest">the latest release on GitHub</a>, open it, and drag Pasteit onto Applications.</p>
+
+  <h2 id="install-first">The first launch</h2>
+  <p>Pasteit is free and not sold through Apple, so it isn't notarized, and macOS asks you to confirm it once:</p>
+  <ul>
+    <li><strong>macOS 15 and later:</strong> open Pasteit, click <strong>Done</strong> when macOS says it can't verify it, then in <span class="path">System Settings › Privacy &amp; Security</span> click <strong>Open Anyway</strong> next to "Pasteit" was blocked, enter your password and click <strong>Open</strong>.</li>
+    <li><strong>macOS 14:</strong> Control-click Pasteit in Applications, choose <strong>Open</strong>, then <strong>Open</strong> again.</li>
+  </ul>
+  <p>Then Pasteit's <strong>Welcome Guide</strong> walks you through the rest: the permissions below (with buttons that open the right page), the key that opens your clipboard, and where everything is. Open it again any time from the menu bar icon or <span class="path">Settings › Help</span>. Nothing is kept until macOS lets Pasteit read what you copy.
+
+  <h2 id="install-permissions">The permissions</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Permission</th><th>What it's for</th><th>Without it</th></tr></thead>
+    <tbody>
+      <tr><td>Reading the clipboard</td><td>Seeing what you copy, to keep a history. On macOS 15.4 and later, macOS asks before an app reads the clipboard on its own: click <strong>Ask Now</strong> in Settings and choose Allow.</td><td>Nothing is kept.</td></tr>
+      <tr><td>Accessibility</td><td>Pressing <kbd>⌘</kbd><kbd>V</kbd> in the app you were using, and running a Paste Stack.</td><td>A chosen card is copied, and you press <kbd>⌘</kbd><kbd>V</kbd> yourself.</td></tr>
+      <tr><td>Input Monitoring</td><td>Noticing a snippet's abbreviation as you type it. It looks at the last few characters only, and only while snippets are on.</td><td>Snippets can still be pasted from the tray; they aren't typed for you.</td></tr>
+      <tr><td>Screen Recording</td><td>Reading text on the screen with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd>.</td><td>That one feature. Everything else works.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Turn each on in <span class="path">System Settings › Privacy &amp; Security</span>. The Settings window shows the state of each one and has a button that opens the right page. It checks again whenever you come back to it.</p>
+
+  <h2 id="install-login">Open at login</h2>
+  <p>Switch on <span class="path">Settings › General › Open at login</span> so Pasteit is always watching. It only keeps what you copy while it's running.</p>
+</article>
+
+<!-- ───────────────────────── Using the tray ───────────────────────── -->
+<article id="tray" data-group="Using the tray" data-title="The tray">
+  <div class="crumb">Using the tray</div>
+  <h1>The tray</h1>
+  <p class="intro">The tray is a strip of cards along the bottom of the screen the pointer is on. It never takes the app you were in out of the front, so what you choose is pasted right there.</p>
+
+  <h2 id="tray-open">Open and close it</h2>
+  <p>Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd>, or choose <strong>Show Clipboard</strong> in the menu bar. Press the same keys again, or <kbd>Esc</kbd>, or click outside it, to close it. <a href="#settings">Settings</a> lets you pick another shortcut.</p>
+
+  <h2 id="tray-cards">The cards</h2>
+  <p>Each copy is a card: text, a link, a colour, a picture, or files. A card shows the app it came from, how long ago, and what it holds. The first nine carry a number. Copying something you already have moves it to the front instead of making a second one.</p>
+
+  <h2 id="tray-choose">Choose and paste</h2>
+  <table><tbody>
+    <tr><td>Move along the cards</td><td class="keys"><kbd>←</kbd><kbd>→</kbd></td></tr>
+    <tr><td>Five at a time, or to the first and last</td><td class="keys"><kbd>⌥</kbd><kbd>←</kbd><kbd>→</kbd> · <kbd>⌘</kbd><kbd>←</kbd><kbd>→</kbd></td></tr>
+    <tr><td>Paste the chosen card</td><td class="keys"><kbd>↩</kbd></td></tr>
+    <tr><td>Paste card 1 to 9 at once</td><td class="keys"><kbd>⌘</kbd><kbd>1</kbd>…<kbd>9</kbd></td></tr>
+    <tr><td>Paste as plain text</td><td class="keys"><kbd>⇧</kbd><kbd>↩</kbd></td></tr>
+    <tr><td>Copy without pasting</td><td class="keys"><kbd>⌘</kbd><kbd>C</kbd></td></tr>
+    <tr><td>Switch tab</td><td class="keys"><kbd>⇥</kbd> or <kbd>⌘</kbd><kbd>[</kbd> <kbd>]</kbd></td></tr>
+  </tbody></table>
+  <p>A double-click pastes a card too. Right-click a card for its menu: Preview, Select, Paste as, Copy, Pin, Edit and more, depending on what it holds.</p>
+
+  <h2 id="tray-footer">The line at the bottom</h2>
+  <p>The count is on the left (<em>11 items</em>, or <em>3 of 40</em> while a search or filter is on). The keys that work now are in the middle, each on a key of its own. On a narrow screen the least important drop out first.</p>
+  <div class="note"><p><b>The tray is a panel, not a window.</b> It takes the keyboard while it's open so you can search and choose, but the app behind it stays in front and gets the paste.</p></div>
+</article>
+
+<article id="layouts" data-group="Using the tray" data-title="Layouts and moving it">
+  <div class="crumb">Using the tray</div>
+  <h1>Layouts and moving it</h1>
+  <p class="intro">The tray can look five ways. The copies, the search, the tabs and pinboards, the filters, <kbd>⌘</kbd><kbd>1</kbd>…<kbd>9</kbd> and the Paste Stack are the same in all of them; what changes is where it opens, how big each copy is drawn, how many you see at once, and which arrow keys move along.</p>
+
+  <h2 id="layouts-choose">Choose one</h2>
+  <p>Open <a href="#settings">Settings</a> and pick one under <strong>Clipboard layout</strong>. It takes effect the next time you open the clipboard.</p>
+  <table><tbody>
+    <tr><td><strong>Shelf</strong></td><td>Cards in a row along the bottom of the screen, or along the top (<em>Opens at</em>). Good for spotting a picture, a colour or a link. <kbd>←</kbd><kbd>→</kbd> move along.</td></tr>
+    <tr><td><strong>Side panel</strong></td><td>A tall strip at the right or the left edge, a short card for each copy. Keeps the bottom of the screen free. <kbd>↑</kbd><kbd>↓</kbd> move along.</td></tr>
+    <tr><td><strong>Grid</strong></td><td>A window in the middle of the screen with the cards in rows and columns: a dozen at a glance, with no sideways scrolling. All four arrows move.</td></tr>
+    <tr><td><strong>List with preview</strong></td><td>One line for each copy, and the one you're on shown large beside the lines, so you read all of it before you paste. <kbd>↑</kbd><kbd>↓</kbd> move along; <kbd>Space</kbd> has nothing more to show.</td></tr>
+    <tr><td><strong>Compact</strong></td><td>A small list that drops from the pointer, one line each. The lightest way to paste. <kbd>↑</kbd><kbd>↓</kbd> move along.</td></tr>
+  </tbody></table>
+  <p>Where the arrows run down a list, <kbd>←</kbd> and <kbd>→</kbd> are left to the search box, to move its caret. <kbd>⇧</kbd>, <kbd>⌥</kbd> and <kbd>⌘</kbd> with the arrow that moves along work as they do on the shelf: mark a range, five at a time, first and last.</p>
+
+  <h2 id="layouts-move">Move it</h2>
+  <p>Drag the tray by any part nothing uses: its edge, the gaps in the header, the footer, the space between the copies. A click on a copy, a tab or a button still does what it always did. Close it with <kbd>Esc</kbd> and it opens again at its layout's own place.</p>
+</article>
+
+<article id="search" data-group="Using the tray" data-title="Search and filters">
+  <div class="crumb">Using the tray</div>
+  <h1>Search and filters</h1>
+  <p class="intro">Just start typing: the search box already has the keyboard. Every word you type must be found, in the text, the file names, the app's name, a name you gave, or the words read from a picture.</p>
+
+  <h2 id="search-filters">Filters</h2>
+  <p>Click the funnel next to the search box, or press <kbd>⌘</kbd><kbd>F</kbd>. The menu has four parts:</p>
+  <ul>
+    <li><strong>Search in:</strong> History and any pinboards, together. With none ticked, only the open tab is searched.</li>
+    <li><strong>Type:</strong> Text, Links, Pictures, Files, Colours. Tick several.</li>
+    <li><strong>Date:</strong> Any time, Today, Last 7 days, Last 30 days.</li>
+    <li><strong>App:</strong> the apps your copies came from, the most copied from first.</li>
+  </ul>
+  <p>The funnel fills in while a filter is on, and the count reads, for example, <em>2 of 40</em>. A result from a pinboard shows in that pinboard's colour. <strong>Clear Filters</strong> resets them.</p>
+
+  <h2 id="search-escape">Esc, step by step</h2>
+  <p><kbd>Esc</kbd> closes a preview first, then clears what is marked, then the words you typed, then the filters, and only then closes the tray. Changing tab, or opening the tray again, starts without filters.</p>
+
+  <h2 id="search-context">Show it in context</h2>
+  <p>While searching or filtering, press <kbd>⌘</kbd><kbd>J</kbd> (or choose <strong>Show in History</strong> in a card's menu). The words and filters clear, the card's own list opens with the card selected, and you see what you copied just before and after it.</p>
+</article>
+
+<article id="pinboards" data-group="Using the tray" data-title="Pinboards">
+  <div class="crumb">Using the tray</div>
+  <h1>Pinboards</h1>
+  <p class="intro">A pinboard is a named, coloured collection of what you want to keep: an address, a link, a colour, a picture, a snippet. Pinned items stay until you remove them, whatever the history's limits.</p>
+
+  <h2 id="pinboards-pin">Pin something</h2>
+  <ul>
+    <li>Select a card in History and press <kbd>⌘</kbd><kbd>P</kbd>. It goes to the pinboard you used last (a first one is made for you).</li>
+    <li>Or drag a card onto a pinboard's tab, or choose <strong>Pin to</strong> in its menu.</li>
+    <li>Pinning copies the item, so the history can forget the original.</li>
+  </ul>
+
+  <h2 id="pinboards-manage">Make and change pinboards</h2>
+  <p>Click <strong>+</strong> next to the tabs to make one. Right-click a tab to rename it, give it a colour, move it left or right, or delete it (with everything pinned on it, after a question). Names are kept unique.</p>
+
+  <h2 id="pinboards-order">Order, edit and remove</h2>
+  <table><tbody>
+    <tr><td>Move the chosen item along its pinboard</td><td class="keys"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>←</kbd><kbd>→</kbd></td></tr>
+    <tr><td>Edit it</td><td class="keys"><kbd>⌘</kbd><kbd>E</kbd></td></tr>
+    <tr><td>Write a new snippet on this pinboard</td><td class="keys"><kbd>⌘</kbd><kbd>N</kbd></td></tr>
+    <tr><td>Remove it from the pinboard</td><td class="keys"><kbd>⌘</kbd><kbd>⌫</kbd></td></tr>
+  </tbody></table>
+  <p>Something you wrote by hand (it has a name or an abbreviation) is asked about before it's removed. A plain pinned copy goes without asking.</p>
+</article>
+
+<article id="select" data-group="Using the tray" data-title="Select several">
+  <div class="crumb">Using the tray</div>
+  <h1>Select several</h1>
+  <p class="intro">Mark more than one card and act on them together.</p>
+
+  <h2 id="select-mark">Mark cards</h2>
+  <ul>
+    <li><kbd>⌘</kbd>-click a card to mark it, or to unmark it.</li>
+    <li><kbd>⇧</kbd>-click marks every card from the last one you clicked to this one.</li>
+    <li><kbd>⇧</kbd><kbd>←</kbd> and <kbd>⇧</kbd><kbd>→</kbd> mark as the selection moves. <strong>Select</strong> is also in a card's menu.</li>
+  </ul>
+  <p>Marked cards get a coloured wash and ring, and the count reads <em>3 selected</em>. <kbd>Esc</kbd> clears the marks. Marks last for one opening of the tray, and only cards you can see stay marked.</p>
+
+  <h2 id="select-act">What you can do with them</h2>
+  <table><tbody>
+    <tr><td>Paste them as one text, a line apart</td><td class="keys"><kbd>↩</kbd></td></tr>
+    <tr><td>Paste them joined another way (space, comma, tab, nothing)</td><td class="keys">Right-click › Paste Joined By</td></tr>
+    <tr><td>Copy them as one text</td><td class="keys"><kbd>⌘</kbd><kbd>C</kbd></td></tr>
+    <tr><td>Pin them all</td><td class="keys"><kbd>⌘</kbd><kbd>P</kbd></td></tr>
+    <tr><td>Delete them all</td><td class="keys"><kbd>⌘</kbd><kbd>⌫</kbd></td></tr>
+    <tr><td>Change the joined text (Paste as…)</td><td class="keys"><kbd>⌥</kbd><kbd>↩</kbd></td></tr>
+    <tr><td>Start a Paste Stack from them</td><td class="keys"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd></td></tr>
+  </tbody></table>
+  <p>Pictures have no words, so they're left out of a joined text. The joined text is kept in the history too. Deleting several asks once if some were written by hand.</p>
+</article>
+
+<article id="preview" data-group="Using the tray" data-title="Preview and edit">
+  <div class="crumb">Using the tray</div>
+  <h1>Preview and edit</h1>
+  <p class="intro">Look at a copy properly before you use it, and fix it if you need to.</p>
+
+  <h2 id="preview-look">Preview</h2>
+  <p>Press <kbd>Space</kbd> (while the search box is empty) or <kbd>⌘</kbd><kbd>Y</kbd>. A large view opens above the tray: text (code in a fixed-width font), a link, a colour with its other forms, a picture at its size, or the list of files. The arrows move through the copies and the preview follows. <kbd>Esc</kbd> or <kbd>Space</kbd> closes it, and <kbd>↩</kbd> pastes.</p>
+
+  <h2 id="preview-edit">Edit a copy</h2>
+  <p>Press <kbd>⌘</kbd><kbd>E</kbd> (or <strong>Edit…</strong> in the menu). A copy in the history can be given a name, shown on its card in place of the app's, and its text changed. Changing the words drops any formatting kept with the old ones, and the copy keeps its place. Pictures and files can be named. A pinned item opens the fuller snippet editor.</p>
+  <p>Press <kbd>⌘</kbd><kbd>N</kbd> in the history to write a new text item; it goes to the front, ready to paste.</p>
+
+  <h2 id="preview-picture">Pictures</h2>
+  <p><kbd>⌘</kbd><kbd>R</kbd> turns a picture a quarter turn to the right; its menu also has <strong>Rotate Left</strong>. <kbd>⌘</kbd><kbd>T</kbd> copies the words in it (see <a href="#words">Words in pictures</a>).</p>
+</article>
+
+<!-- ───────────────────────── Snippets ───────────────────────── -->
+<article id="snippets" data-group="Snippets" data-title="Snippets and abbreviations">
+  <div class="crumb">Snippets</div>
+  <h1>Snippets and abbreviations</h1>
+  <p class="intro">A snippet is text you use often. Give it an abbreviation and Pasteit types it for you in any app.</p>
+
+  <h2 id="snippets-make">Make one</h2>
+  <p>Choose <strong>New Snippet…</strong> in the menu bar menu, or press <kbd>⌘</kbd><kbd>N</kbd> on a pinboard. Fill in a name (optional), the text, an abbreviation (optional), whether placeholders are filled in, and the pinboard. Snippets are pinned items: they live on a pinboard and can be pasted from the tray like any card.</p>
+
+  <h2 id="snippets-rules">Abbreviations</h2>
+  <ul>
+    <li>Two to 32 characters, with no spaces.</li>
+    <li>Not the same as another snippet's, and not the start of another's (so typing one never hides another).</li>
+    <li>Start it with a mark such as <kbd>;</kbd> or <kbd>:</kbd>, like <strong>;sig</strong>. One that starts with a letter or digit only counts at the start of a word, so <strong>sig</strong> is not taken from “design”.</li>
+  </ul>
+
+  <h2 id="snippets-typed">Typed anywhere</h2>
+  <p>Type the abbreviation in any app. Pasteit erases it and puts the text there. To do it, Pasteit puts the snippet on the clipboard for a moment, pastes it, and puts back what was there before. The snippet is marked temporary, so it never appears in the history, and another clipboard manager won't keep it either.</p>
+  <ul>
+    <li>It needs <strong>Accessibility</strong> and <strong>Input Monitoring</strong>. Pasteit keeps only the last few characters in memory to spot an abbreviation, and never saves or sends what you type.</li>
+    <li>It never sees a password field: macOS keeps those from every app.</li>
+    <li>It doesn't expand in Pasteit's own windows, nor while the tray is open.</li>
+    <li>Two snippets typed within half a second: the second waits, so your clipboard is always put back.</li>
+  </ul>
+  <p>The switch for all of it is <span class="path">Settings › Snippets › Type snippets when I type their abbreviation</span>. Nothing listens to the keyboard while it's off or while no snippet has an abbreviation.</p>
+</article>
+
+<article id="placeholders" data-group="Snippets" data-title="Placeholders">
+  <div class="crumb">Snippets</div>
+  <h1>Placeholders</h1>
+  <p class="intro">With <strong>Fill in placeholders when it is used</strong> on, these are replaced when the snippet is pasted or typed.</p>
+  <table><tbody>
+    <tr><td><strong>{date}</strong></td><td>Today's date, in your Mac's format.</td></tr>
+    <tr><td><strong>{time}</strong></td><td>The time now.</td></tr>
+    <tr><td><strong>{datetime}</strong></td><td>Both.</td></tr>
+    <tr><td><strong>{date:yyyy-MM-dd}</strong></td><td>A date or time in a format you choose: <strong>{time:HH:mm}</strong>, <strong>{datetime:EEEE d MMMM}</strong>.</td></tr>
+    <tr><td><strong>{clipboard}</strong></td><td>What the clipboard held when the snippet was used.</td></tr>
+    <tr><td><strong>{cursor}</strong></td><td>Where the caret should end up: after the text goes in, it moves back to this spot.</td></tr>
+  </tbody></table>
+  <div class="note"><p><b>Example.</b> <em>Hi {clipboard}, thanks for writing on {date}. {cursor}</em> fills in the name you just copied and today's date, and leaves the caret at the end.</p></div>
+</article>
+
+<!-- ───────────────────────── Pasting ───────────────────────── -->
+<article id="stack" data-group="Pasting" data-title="Paste Stack">
+  <div class="crumb">Pasting</div>
+  <h1>Paste Stack</h1>
+  <p class="intro">Copy several things in a row, then paste them one at a time, in order, with <kbd>⌘</kbd><kbd>V</kbd>.</p>
+
+  <h2 id="stack-start">Start one</h2>
+  <ul>
+    <li>Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> (or <strong>Start Paste Stack</strong> in the menu). Everything you copy next joins the stack.</li>
+    <li>Or mark cards in the tray and press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>: the stack starts with those, in the order shown.</li>
+  </ul>
+  <p>A small panel at the bottom right lists what's waiting. The first is marked <strong>Next</strong>.</p>
+
+  <h2 id="stack-paste">Paste from it</h2>
+  <table><tbody>
+    <tr><td>Paste the next one</td><td class="keys"><kbd>⌘</kbd><kbd>V</kbd></td></tr>
+    <tr><td>Paste everything left, as one text</td><td class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></td></tr>
+    <tr><td>Paste one now, out of turn</td><td class="keys">Double-click its row</td></tr>
+    <tr><td>Make one next, or remove it</td><td class="keys">Right-click its row</td></tr>
+    <tr><td>Put back the last one pasted or removed</td><td class="keys">The undo button in the panel</td></tr>
+    <tr><td>End the stack</td><td class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> or the ✕ in the panel</td></tr>
+  </tbody></table>
+
+  <h2 id="stack-rules">How it behaves</h2>
+  <ul>
+    <li>The first paste stops the stack from collecting. When the last item is pasted, the stack ends.</li>
+    <li>With nothing in the stack yet, <kbd>⌘</kbd><kbd>V</kbd> is the ordinary one. <kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd> and other keys are never touched.</li>
+    <li>Copy something of your own after the stack began pasting, and the next <kbd>⌘</kbd><kbd>V</kbd> pastes <em>that</em>; the one after goes back to the stack.</li>
+    <li>Presses closer than a fraction of a second apart wait their turn, in order, so a slow app never gets the wrong item. A held-down <kbd>⌘</kbd><kbd>V</kbd> doesn't empty the stack.</li>
+    <li>A <kbd>⌘</kbd><kbd>V</kbd> in one of Pasteit's own windows is that window's.</li>
+    <li>Pictures have no words: <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd> leaves them in the stack to paste one at a time.</li>
+  </ul>
+  <div class="note"><p><b>It needs Accessibility.</b> A stack watches <kbd>⌘</kbd><kbd>V</kbd> with a key watcher that exists only while a stack is on. If Accessibility is withdrawn, the stack ends and says so.</p></div>
+</article>
+
+<article id="pasteas" data-group="Pasting" data-title="Paste as…">
+  <div class="crumb">Pasting</div>
+  <h1>Paste as…</h1>
+  <p class="intro">Change the text on its way into the app. Press <kbd>⌥</kbd><kbd>↩</kbd> on a card, or choose <strong>Paste as</strong> in its menu. With several cards marked, the change is made to the joined text.</p>
+
+  <h2 id="pasteas-menu">The menu</h2>
+  <p>Each change shows the start of what you'd get. Changes that can't be done to this text (a Base64 decode of ordinary words, JSON that isn't JSON) or would change nothing are greyed out, and so is a group with none possible. The one you used last comes first, as <strong>Again: …</strong>. The result is pasted as plain text, and kept in the history.</p>
+
+  <h2 id="pasteas-list">The 39 changes</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Group</th><th>Changes</th></tr></thead>
+    <tbody>
+      <tr><td>Case</td><td>UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE (each line on its own)</td></tr>
+      <tr><td>Lines</td><td>Join into one line, trim spaces on each line, remove blank lines, remove duplicate lines, sort A to Z or Z to A (numbers by value), reverse the order, number the lines, bullet list, lines to comma-separated, comma-separated to lines</td></tr>
+      <tr><td>Wrap</td><td>In straight double quotes, in single quotes, in backticks, in parentheses, as a Markdown code block, as a Markdown quote</td></tr>
+      <tr><td>Encode and Decode</td><td>URL-encode and decode, Base64-encode and decode (the URL-safe spelling too), escape and unescape HTML</td></tr>
+      <tr><td>Clean Up</td><td>Straighten quotes and dashes, collapse repeated spaces, remove accents, strip HTML tags, remove tracking from a link</td></tr>
+      <tr><td>JSON</td><td>Pretty-print (keys in order, slashes left alone), minify. Invalid JSON is refused.</td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<article id="plain" data-group="Pasting" data-title="Plain text and pictures as files">
+  <div class="crumb">Pasting</div>
+  <h1>Plain text and pictures as files</h1>
+  <p class="intro"><kbd>⇧</kbd><kbd>↩</kbd> pastes the plain version of a card.</p>
+
+  <h2 id="plain-text">Plain text</h2>
+  <p>On text, it leaves out the formatting (fonts, colours, links in a rich text copy). Pasteit keeps the formatted version of copied text next to the words, so an ordinary <kbd>↩</kbd> pastes it with its formatting.</p>
+
+  <h2 id="plain-file">A picture as a file</h2>
+  <p>On a picture, <kbd>⇧</kbd><kbd>↩</kbd> (or <strong>Paste as File</strong>) pastes a real file, named like <em>Picture 1280×800 2026-11-20 18.20.31.png</em>, so chats, upload boxes and Finder take it. Dragging a picture card out carries a file too. The files are copies in a temporary folder, removed after a day and when you clear the history.</p>
+</article>
+
+<!-- ───────────────────────── Pictures, screen and links ───────────────────────── -->
+<article id="words" data-group="Pictures, screen and links" data-title="Words in pictures">
+  <div class="crumb">Pictures, screen and links</div>
+  <h1>Words in pictures</h1>
+  <p class="intro">Pasteit reads the text in the pictures you copy, on your Mac, so a search finds a screenshot by what it says.</p>
+  <h2 id="words-how">How it works</h2>
+  <ul>
+    <li>It happens in the background, one picture at a time, at low priority, using Apple's text recognition. Nothing leaves your Mac.</li>
+    <li>The words are kept with the picture and removed with it. Pictures you copied before are read once. Pinned pictures are read too.</li>
+    <li>Turn it off in <span class="path">Settings › History › Read the words in pictures</span>; the words already read are then forgotten.</li>
+  </ul>
+  <h2 id="words-copy">Copy a picture's words</h2>
+  <p>Press <kbd>⌘</kbd><kbd>T</kbd> on a picture card, or choose <strong>Copy Text from Picture</strong>. The words go on the clipboard and into the history. If you copied something else while it was reading, yours stays on the clipboard and the words go to the history only.</p>
+</article>
+
+<article id="screen" data-group="Pictures, screen and links" data-title="Copy text from the screen">
+  <div class="crumb">Pictures, screen and links</div>
+  <h1>Copy text from the screen</h1>
+  <p class="intro">Drag a box around any words on the screen (a video, a PDF, a picture, an app that won't let you select) and Pasteit copies the text.</p>
+  <h2 id="screen-use">Use it</h2>
+  <ol>
+    <li>Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd>, or choose <strong>Copy Text from the Screen…</strong> in the menu.</li>
+    <li>Drag a box over the words, a little larger than the text. <kbd>Esc</kbd> cancels.</li>
+    <li>The text is on your clipboard and in the history, with a note showing its first line.</li>
+  </ol>
+  <p>It uses macOS's own selection tool, and Apple's text recognition on your Mac. The picture is a temporary file, deleted the moment the words are read; only the text is kept.</p>
+  <div class="note"><p><b>It needs Screen Recording.</b> Without it, macOS shows only the wallpaper. Settings shows the state and has an <strong>Allow…</strong> button. If it still says no after you turn it on, quit and open Pasteit again.</p></div>
+</article>
+
+<article id="colours" data-group="Pictures, screen and links" data-title="Colours">
+  <div class="crumb">Pictures, screen and links</div>
+  <h1>Colours</h1>
+  <p class="intro">Text that is one colour, written as <strong>#228BE6</strong>, <strong>#2BE</strong>, <strong>rgb(34, 139, 230)</strong> or <strong>hsl(208, 80%, 52%)</strong>, becomes a colour card with a swatch.</p>
+  <h2 id="colours-forms">Other forms</h2>
+  <p>Right-click a colour card. <strong>Copy Colour as</strong> offers Hex, RGB, HSL and SwiftUI, each shown with its value. <strong>Adjust Colour</strong> offers Lighter, Darker and Opposite, each with a swatch. What you choose goes on the clipboard and into the history, as a colour.</p>
+  <p>Press <kbd>Space</kbd> on a colour for a large swatch with every form written under it.</p>
+</article>
+
+<article id="files" data-group="Pictures, screen and links" data-title="Files and links">
+  <div class="crumb">Pictures, screen and links</div>
+  <h1>Files and links</h1>
+  <p class="intro">Cards for files and links have actions of their own in their menu. Nothing here uses the network.</p>
+  <h2 id="files-files">Files</h2>
+  <p><strong>Reveal in Finder</strong>, <strong>Open</strong> (greyed when the files are gone), <strong>Copy Path</strong> and <strong>Copy Name</strong>. <kbd>⌘</kbd><kbd>O</kbd> opens the chosen files.</p>
+  <h2 id="files-links">Links</h2>
+  <ul>
+    <li><strong>Open in Browser</strong> (or <kbd>⌘</kbd><kbd>O</kbd>).</li>
+    <li><strong>Copy Link Without Tracking</strong>, shown only when the link has any: <em>utm_…</em>, <em>fbclid</em>, <em>gclid</em>, <em>msclkid</em> and similar parameters go; the rest of the link is left exactly as it was. The share id <em>si</em> goes only on YouTube and Spotify links.</li>
+    <li><strong>Copy as Markdown Link</strong>: <em>[apple.com](https://www.apple.com/macos/)</em>. The site's name is the words, for you to change; a page's title would need the network.</li>
+    <li><strong>Copy Site Name</strong>.</li>
+  </ul>
+</article>
+
+<!-- ───────────────────────── Privacy ───────────────────────── -->
+<article id="privacy" data-group="Privacy" data-title="Privacy and what's kept">
+  <div class="crumb">Privacy</div>
+  <h1>Privacy and what's kept</h1>
+  <p class="intro">A clipboard sees everything you copy, so Pasteit keeps little, keeps it here, and lets you decide.</p>
+
+  <h2 id="privacy-where">Where it's kept</h2>
+  <p>In <strong>~/Library/Application Support/Pasteit</strong> on your Mac: the history, the pictures, and a separate folder for your pinboards. There is no account, no analytics and no sync service, and nothing is sent anywhere.</p>
+
+  <h2 id="privacy-skip">What's never kept</h2>
+  <ul>
+    <li>Copies that an app marks as secret, as password managers do, or as temporary or generated.</li>
+    <li>Copies from apps you list in <span class="path">Settings › Never keep copies from</span> (click <strong>Add App…</strong>).</li>
+    <li>Anything while the history is paused: <kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd>, or <strong>Pause Clipboard History</strong> in the menu.</li>
+  </ul>
+
+  <h2 id="privacy-time">How long things stay</h2>
+  <p><span class="path">Settings › History</span> has <strong>Keep the last</strong> (100 to 5,000 items; 500 is the default) and <strong>Keep copies for</strong> (for ever, a day, a week, a month, three months, a year). Choosing a shorter time says how many copies it deletes and asks first. A copy you copy or paste again counts from then. Pinned items are never removed this way. <strong>Clear the history when Pasteit quits</strong> and <strong>Clear History…</strong> delete everything but your pinned items.</p>
+
+  <h2 id="privacy-sharing">Hide from screen sharing</h2>
+  <p>The switch in <span class="path">Settings › Privacy</span> asks macOS to keep Pasteit's windows (the tray, its notes, the editor, Settings and its dialogs) out of screen sharing, recordings and screenshots. Some screen-sharing apps ignore this on newer versions of macOS, and the menu bar's list of recent copies can't be hidden, so check with a test call before you rely on it.</p>
+</article>
+
+<!-- ───────────────────────── Reference ───────────────────────── -->
+<article id="settings" data-group="Reference" data-title="Settings">
+  <div class="crumb">Reference</div>
+  <h1>Settings</h1>
+  <p class="intro">Open Settings from the menu bar menu, or by opening Pasteit again from Finder or Spotlight.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Section</th><th>What's in it</th></tr></thead>
+    <tbody>
+      <tr><td>Reading the clipboard</td><td>Whether macOS lets Pasteit read what you copy, and <strong>Ask Now</strong> or <strong>Open Settings…</strong> to fix it.</td></tr>
+      <tr><td>Shortcuts</td><td>The four global shortcuts: open the clipboard, copy text from the screen, pause or resume the history, start or end a Paste Stack. Click one and type new keys (it needs <kbd>⌃</kbd> or <kbd>⌘</kbd>); <kbd>Esc</kbd> cancels. A key another shortcut or app already uses is refused, with the reason. <strong>Reset</strong> brings back the default.</td></tr>
+      <tr><td>Copy text from the screen</td><td>Whether Screen Recording is allowed, and <strong>Allow…</strong>.</td></tr>
+      <tr><td>Pasting</td><td>Whether Pasteit may press <kbd>⌘</kbd><kbd>V</kbd> for you (Accessibility).</td></tr>
+      <tr><td>Snippets</td><td>The switch for typing abbreviations, what the key listener is doing, the list of snippets with an abbreviation, and <strong>New Snippet…</strong>.</td></tr>
+      <tr><td>History</td><td>Keep the last, keep copies for, read the words in pictures, clear the history when Pasteit quits, and <strong>Clear History…</strong>.</td></tr>
+      <tr><td>Privacy</td><td>Hide Pasteit from screen sharing and recordings.</td></tr>
+      <tr><td>Never keep copies from</td><td>The list of apps to ignore.</td></tr>
+      <tr><td>General</td><td>Open at login.</td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<article id="shortcuts" data-group="Reference" data-title="Keyboard shortcuts">
+  <div class="crumb">Reference</div>
+  <h1>Keyboard shortcuts</h1>
+  <p class="intro">Every Pasteit shortcut, with its default keys. The ones that work in the tray are also written along its bottom edge. The symbols: <kbd>⌃</kbd> Control, <kbd>⌥</kbd> Option, <kbd>⇧</kbd> Shift, <kbd>⌘</kbd> Command.</p>
+
+  <h2 id="shortcuts-change">Change a shortcut</h2>
+  <p>In <span class="path">Settings › Shortcuts</span>, click a shortcut and type the new keys. It needs <kbd>⌃</kbd> or <kbd>⌘</kbd>. <kbd>Esc</kbd> cancels.</p>
+
+  <h2 id="shortcuts-global">Anywhere</h2>
+  <table><tbody>
+    <tr><td>Open or close the clipboard</td><td class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd></td></tr>
+    <tr><td>Copy text from the screen</td><td class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></td></tr>
+    <tr><td>Pause or resume the history</td><td class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></td></tr>
+    <tr><td>Start or end a Paste Stack</td><td class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd></td></tr>
+    <tr><td>While a stack is on: paste the next, or all that is left</td><td class="keys"><kbd>⌘</kbd><kbd>V</kbd> · <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></td></tr>
+  </tbody></table>
+
+  <h2 id="shortcuts-choose">In the tray: choose and paste</h2>
+  <table><tbody>
+    <tr><td>Move along the cards; five at a time; first and last</td><td class="keys"><kbd>←</kbd><kbd>→</kbd> · <kbd>⌥</kbd><kbd>←</kbd><kbd>→</kbd> · <kbd>⌘</kbd><kbd>←</kbd><kbd>→</kbd></td></tr>
+    <tr><td>Paste; plain text or a picture as a file; Paste as…</td><td class="keys"><kbd>↩</kbd> · <kbd>⇧</kbd><kbd>↩</kbd> · <kbd>⌥</kbd><kbd>↩</kbd></td></tr>
+    <tr><td>Paste card 1 to 9</td><td class="keys"><kbd>⌘</kbd><kbd>1</kbd>…<kbd>9</kbd></td></tr>
+    <tr><td>Copy without pasting</td><td class="keys"><kbd>⌘</kbd><kbd>C</kbd></td></tr>
+    <tr><td>Switch tab</td><td class="keys"><kbd>⇥</kbd> <kbd>⇧</kbd><kbd>⇥</kbd> · <kbd>⌘</kbd><kbd>[</kbd> <kbd>]</kbd></td></tr>
+    <tr><td>Close</td><td class="keys"><kbd>Esc</kbd></td></tr>
+  </tbody></table>
+
+  <h2 id="shortcuts-find">In the tray: find</h2>
+  <table><tbody>
+    <tr><td>Preview</td><td class="keys"><kbd>Space</kbd> or <kbd>⌘</kbd><kbd>Y</kbd></td></tr>
+    <tr><td>Filters</td><td class="keys"><kbd>⌘</kbd><kbd>F</kbd></td></tr>
+    <tr><td>Show a result in its list</td><td class="keys"><kbd>⌘</kbd><kbd>J</kbd></td></tr>
+  </tbody></table>
+
+  <h2 id="shortcuts-change-items">In the tray: change things</h2>
+  <table><tbody>
+    <tr><td>Pin a copy</td><td class="keys"><kbd>⌘</kbd><kbd>P</kbd></td></tr>
+    <tr><td>Edit; new text item (history) or snippet (pinboard)</td><td class="keys"><kbd>⌘</kbd><kbd>E</kbd> · <kbd>⌘</kbd><kbd>N</kbd></td></tr>
+    <tr><td>Delete or remove</td><td class="keys"><kbd>⌘</kbd><kbd>⌫</kbd></td></tr>
+    <tr><td>Move a pinned item along its pinboard</td><td class="keys"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>←</kbd><kbd>→</kbd></td></tr>
+    <tr><td>Copy the words in a picture; turn it right</td><td class="keys"><kbd>⌘</kbd><kbd>T</kbd> · <kbd>⌘</kbd><kbd>R</kbd></td></tr>
+    <tr><td>Open the link or files</td><td class="keys"><kbd>⌘</kbd><kbd>O</kbd></td></tr>
+  </tbody></table>
+
+  <h2 id="shortcuts-mark">In the tray: several at once</h2>
+  <table><tbody>
+    <tr><td>Mark or unmark; mark a range; mark as you move</td><td class="keys"><kbd>⌘</kbd>-click · <kbd>⇧</kbd>-click · <kbd>⇧</kbd><kbd>←</kbd><kbd>→</kbd></td></tr>
+    <tr><td>Start a Paste Stack from the marked</td><td class="keys"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd></td></tr>
+  </tbody></table>
+</article>
+
+<article id="trouble" data-group="Reference" data-title="Troubleshooting">
+  <div class="crumb">Reference</div>
+  <h1>Troubleshooting</h1>
+
+  <h2 id="trouble-nothing">Nothing is being kept</h2>
+  <ul>
+    <li>Look at the top of Settings: macOS may not have allowed Pasteit to read the clipboard. Click <strong>Ask Now</strong>.</li>
+    <li>The history may be paused: the menu bar icon is dimmed, and the menu says <strong>Resume Clipboard History</strong>.</li>
+    <li>The app you copied from may be in <strong>Never keep copies from</strong>, or may mark its copies as secret.</li>
+  </ul>
+
+  <h2 id="trouble-paste">A chosen card is copied but not pasted</h2>
+  <p>Pasteit can only press <kbd>⌘</kbd><kbd>V</kbd> for you with Accessibility. Turn it on in <span class="path">System Settings › Privacy &amp; Security › Accessibility</span>.</p>
+
+  <h2 id="trouble-snippets">An abbreviation isn't typed</h2>
+  <ul>
+    <li>The switch in Settings › Snippets must be on, and the status must read <em>Listening</em>. If it asks for Accessibility or Input Monitoring, allow it; the status updates within a few seconds.</li>
+    <li>It doesn't work in a password field, in Pasteit's own windows, or while the tray is open.</li>
+    <li>An abbreviation that starts with a letter only counts at the start of a word.</li>
+    <li>Two snippets typed within half a second: the second is skipped.</li>
+  </ul>
+
+  <h2 id="trouble-screen">Copy text from the screen shows only the wallpaper</h2>
+  <p>Screen Recording isn't allowed. Turn on Pasteit in <span class="path">System Settings › Privacy &amp; Security › Screen &amp; System Audio Recording</span> and, if it still says no, quit and open Pasteit again.</p>
+
+  <h2 id="trouble-key">A shortcut doesn't work</h2>
+  <p>Another app may already use those keys; Pasteit says so when you choose them, and shows a note at launch if one of its shortcuts can't be used. Choose different keys in Settings › Shortcuts. If an older saved key equals a newer shortcut's default, the newer one moves to the same keys with <kbd>⇧</kbd> added, and a note says so.</p>
+
+  <h2 id="trouble-stack">A Paste Stack ended by itself</h2>
+  <p>It ends when its last item is pasted, when you end it, and when Accessibility is withdrawn or macOS switches its key watcher off. The note says which.</p>
+
+  <h2 id="trouble-more">Still stuck?</h2>
+  <p>Contact details are added when Pasteit launches. When you write, say your macOS version, what you expected and what happened instead.</p>
+</article>
+
+<article id="faq" data-group="Reference" data-title="Questions">
+  <div class="crumb">Reference</div>
+  <h1>Questions</h1>
+
+  <h2 id="faq-sync">Does it sync with my iPhone or other Macs?</h2>
+  <p>No. Pasteit is for the Mac, and your history stays on it.</p>
+
+  <h2 id="faq-subscription">Is it a subscription?</h2>
+  <p>No. Pasteit is free and open source (MIT licence), with every feature.</p>
+
+  <h2 id="faq-passwords">Does it keep my passwords?</h2>
+  <p>Not from apps that mark a copy as secret, which password managers do. Add any other app to <strong>Never keep copies from</strong>, or pause with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd>.</p>
+
+  <h2 id="faq-clipboard">Does a typed snippet touch my clipboard?</h2>
+  <p>For a moment: it is put there, pasted, and what was there before is put back, unless you copied something in the meantime. It's marked temporary, so it never appears in the history.</p>
+
+  <h2 id="faq-uninstall">How do I remove Pasteit?</h2>
+  <p>Quit it and drag Pasteit to the Trash. Pasteit installs no helper programs. To delete what it kept, use <strong>Clear History…</strong> first, and remove <strong>~/Library/Application Support/Pasteit</strong> (which also holds your pinboards).</p>
+</article>
+
+    <nav class="pager" id="pager" aria-label="Previous and next"></nav>
+  </main>
+
+  <aside class="toc" aria-label="On this page"><h4>On this page</h4><div id="toc"></div></aside>
+</div>
+
+<script>
+document.documentElement.classList.add('js');
+const pages = [...document.querySelectorAll('article')];
+const topics = document.getElementById('topics'), toc = document.getElementById('toc'), pager = document.getElementById('pager');
+const search = document.getElementById('search');
+// Each page's words for search, with a space between every piece of text (table cells and keys included).
+const texts = pages.map(page => {
+  const walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT), parts = [];
+  while (walk.nextNode()) parts.push(walk.currentNode.data);
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+});
+
+// The topic list, grouped like the articles.
+function drawTopics(query = '') {
+  const q = query.trim().toLowerCase();
+  let html = '', group = '', any = false;
+  pages.forEach((page, n) => {
+    const raw = texts[n], i = raw.toLowerCase().indexOf(q);
+    if (q && i < 0) return;
+    any = true;
+    if (page.dataset.group !== group) { group = page.dataset.group; html += `<h4>${group}</h4>`; }
+    let hit = '';
+    if (q && !page.dataset.title.toLowerCase().includes(q)) { // show where the words were found
+      const from = i > 30 ? raw.indexOf(' ', i - 30) + 1 : 0, to = i + q.length;
+      hit = `<span class="hit">${from ? '…' : ''}${escape(raw.slice(from, i))}<mark>${escape(raw.slice(i, to))}</mark>${escape(raw.slice(to, to + 40))}…</span>`;
+    }
+    html += `<a href="#${page.id}">${page.dataset.title}${hit}</a>`;
+  });
+  topics.innerHTML = any ? html : `<p class="nothing">Nothing matches "${escape(query)}".</p>`;
+  mark();
+}
+const escape = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let current = null;
+// Shows the page a link points at (a page, or a heading inside one) and scrolls to it.
+function show() {
+  const target = document.getElementById(decodeURIComponent(location.hash.slice(1))) || pages[0];
+  const page = target.closest('article') || pages[0];
+  if (page !== current) {
+    pages.forEach(p => p.classList.toggle('on', p === page));
+    current = page;
+    document.title = page.dataset.title === 'Welcome to Pasteit' ? 'Pasteit Help' : `${page.dataset.title} · Pasteit Help`;
+    toc.innerHTML = [...page.querySelectorAll('h2')].map(h => `<a href="#${h.id}">${h.textContent}</a>`).join('');
+    const i = pages.indexOf(page), prev = pages[i - 1], next = pages[i + 1];
+    pager.innerHTML = (prev ? `<a class="prev" href="#${prev.id}" rel="prev" aria-label="Previous: ${prev.dataset.title}"><span aria-hidden="true">←</span>${prev.dataset.title}</a>` : '')
+                    + (next ? `<a class="next" href="#${next.id}" rel="next" aria-label="Next: ${next.dataset.title}"><em>Next:</em> ${next.dataset.title}<span aria-hidden="true">→</span></a>` : '');
+  }
+  if (target === page) scrollTo(0, 0); else target.scrollIntoView();
+  closeMenu();
+  mark();
+  dispatchEvent(new Event('scroll')); // so the list highlights where you are straight away
+}
+function mark() {
+  topics.querySelectorAll('a').forEach(a => a.hash === '#' + current?.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange', show);
+
+// "On this page" follows the heading you're reading.
+addEventListener('scroll', () => {
+  const heads = current ? [...current.querySelectorAll('h2')] : [];
+  let here = heads[0];
+  for (const h of heads) if (h.getBoundingClientRect().top < 140) here = h;
+  toc.querySelectorAll('a').forEach(a => a.classList.toggle('here', here && a.hash === '#' + here.id));
+}, { passive: true });
+
+search.addEventListener('input', () => drawTopics(search.value));
+search.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const first = topics.querySelector('a'); if (first) location.hash = first.hash; }
+  if (e.key === 'Escape') { search.value = ''; drawTopics(); search.blur(); }
+});
+addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); }
+});
+
+// Small screens: the topics slide in from the left, and away again on a tap outside them or Esc.
+const menu = document.getElementById('menu');
+function closeMenu() { document.body.classList.remove('menu-open'); menu.setAttribute('aria-expanded', 'false'); }
+menu.addEventListener('click', () => menu.setAttribute('aria-expanded', String(document.body.classList.toggle('menu-open'))));
+document.getElementById('main').addEventListener('click', closeMenu);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+document.getElementById('theme').addEventListener('click', () => {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('pasteit-theme', root.dataset.theme); } catch (e) {}
+});
+
+drawTopics();
+show();
+</script>
+</body>
+</html>
