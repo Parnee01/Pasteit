@@ -9,9 +9,12 @@
 A free, open-source clipboard manager for the Mac. Pasteit keeps what you copy as cards you can search, pin and paste again,
 types your snippets for you, and keeps it all on your Mac.
 
-[Website](https://parnee01.github.io/Pasteit/) · [Guide](https://parnee01.github.io/Pasteit/docs.html) · [Download](https://github.com/Parnee01/Pasteit/releases/latest)
+[Website](https://parnee01.github.io/Pasteit/) · [Guide](https://parnee01.github.io/Pasteit/docs.html) · [Download](https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg)
 
-[![Download Pasteit](https://img.shields.io/badge/Download-Pasteit%20for%20Mac-f9c623?style=for-the-badge&logo=apple&logoColor=3b2c05&labelColor=ffe372)](https://github.com/Parnee01/Pasteit/releases/latest)
+[![Download Pasteit](https://img.shields.io/badge/Download-Pasteit%20for%20Mac-f9c623?style=for-the-badge&logo=apple&logoColor=3b2c05&labelColor=ffe372)](https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/parneeai20w)
+
+Or with Homebrew: `brew install --cask parnee01/tap/pasteit`
 
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14%20or%20later-1b1c1f?style=flat-square)
 ![Apple silicon and Intel](https://img.shields.io/badge/Apple%20silicon%20%26%20Intel-universal-1b1c1f?style=flat-square)
@@ -48,7 +51,9 @@ types your snippets for you, and keeps it all on your Mac.
 
 ## Download and install
 
-1. **[Download the latest Pasteit](https://github.com/Parnee01/Pasteit/releases/latest)**: the file is `Pasteit-<version>.dmg`.
+The guide has every step in words: [Install and permissions](https://parnee01.github.io/Pasteit/docs.html#install). In short:
+
+1. **[Download Pasteit](https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg)**: the file is `Pasteit.dmg`.
 2. Open it and drag **Pasteit** onto **Applications**.
 3. Open Pasteit from Applications. The first time, macOS asks you to confirm (below).
 
@@ -73,6 +78,12 @@ Pasteit is free and is not sold through Apple, so it isn't notarized by Apple. m
 </table>
 
 You only do this once. After that Pasteit opens like any other app, and updates keep the permissions you gave it.
+
+**With Homebrew**, one line in Terminal, and no Open Anyway step:
+
+```sh
+brew install --cask parnee01/tap/pasteit
+```
 
 <details>
 <summary>Check that your download is the real Pasteit</summary>
@@ -116,7 +127,7 @@ Pasteit lives in the menu bar (the paper clip). Click it for Settings, the Welco
 
 ### The permissions, and why
 
-Pasteit asks only for what a feature needs, and only when you use that feature.
+Pasteit asks only for what a feature needs, and only when you use that feature. The guide explains each one: [The permissions](https://parnee01.github.io/Pasteit/docs.html#install-permissions).
 
 | Permission | What it is for | Where to turn it on |
 |---|---|---|
@@ -176,7 +187,11 @@ and has no dependencies. `scripts/release.sh` makes a release's disk image (see 
 
 ## Support Pasteit
 
-Pasteit is free, with every feature included. If you like it, star it here on GitHub and tell a friend: that's what helps most.
+Pasteit is free, with every feature included. If it saves you time, you can buy me a coffee:
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/parneeai20w)
+
+Starring Pasteit here on GitHub and telling a friend helps too.
 
 ## Licence
 

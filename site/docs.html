@@ -81,6 +81,7 @@
   article a { color: var(--sun-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   kbd { font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; margin: 0 1px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line); color: var(--ink); vertical-align: 1px; }
   .path { font-weight: 600; color: var(--ink); }
+  article code { font: 13.5px/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 
   .note { border-left: 3px solid var(--sun-ink); background: var(--panel); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 18px 0 22px; }
   .note p:last-child { margin: 0; }
@@ -165,10 +166,10 @@
 <header class="nav">
   <button class="round menu-button" id="menu" aria-label="Show topics" aria-controls="side" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <a class="brand" href="index.html"><svg width="24" height="24" style="color:var(--ink)"><use href="#mark"/></svg>Pasteit<small>Help</small></a>
-  <nav aria-label="Site"><a href="index.html">Home</a><a href="#shortcuts">Shortcuts</a><a href="index.html#pricing">Pricing</a></nav>
+  <nav aria-label="Site"><a href="index.html">Home</a><a href="#shortcuts">Shortcuts</a><a href="index.html#pricing">Download</a></nav>
   <div class="end">
     <button class="round" id="theme" aria-label="Switch between light and dark"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
-    <a class="get" href="index.html#pricing">Get Pasteit</a>
+    <a class="get" href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">Download</a>
   </div>
 </header>
 
@@ -216,15 +217,24 @@
   <p class="intro">Pasteit needs macOS 14 or later, on an Apple silicon or Intel Mac. It asks macOS for four permissions, and each is used for one thing.</p>
 
   <h2 id="install-download">Download</h2>
-  <p>Download <strong>Pasteit-&lt;version&gt;.dmg</strong> from <a href="https://github.com/Parnee01/Pasteit/releases/latest">the latest release on GitHub</a>, open it, and drag Pasteit onto Applications.</p>
+  <ol>
+    <li>Download <strong>Pasteit.dmg</strong> (<a href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">download it here</a>).</li>
+    <li>Open <strong>Pasteit.dmg</strong> from your Downloads folder. A window opens with Pasteit and your Applications folder.</li>
+    <li>Drag <strong>Pasteit</strong> onto <strong>Applications</strong>. Then close that window and eject the Pasteit disk (right-click it, Eject).</li>
+  </ol>
+  <div class="note"><p><b>With Homebrew</b>, one line in Terminal does all of it, and there is no Open Anyway step: <code>brew install --cask parnee01/tap/pasteit</code></p></div>
 
   <h2 id="install-first">The first launch</h2>
-  <p>Pasteit is free and not sold through Apple, so it isn't notarized, and macOS asks you to confirm it once:</p>
-  <ul>
-    <li><strong>macOS 15 and later:</strong> open Pasteit, click <strong>Done</strong> when macOS says it can't verify it, then in <span class="path">System Settings › Privacy &amp; Security</span> click <strong>Open Anyway</strong> next to "Pasteit" was blocked, enter your password and click <strong>Open</strong>.</li>
-    <li><strong>macOS 14:</strong> Control-click Pasteit in Applications, choose <strong>Open</strong>, then <strong>Open</strong> again.</li>
-  </ul>
-  <p>Then Pasteit's <strong>Welcome Guide</strong> walks you through the rest: the permissions below (with buttons that open the right page), the key that opens your clipboard, and where everything is. Open it again any time from the menu bar icon or <span class="path">Settings › Help</span>. Nothing is kept until macOS lets Pasteit read what you copy.
+  <p>Pasteit is free and not sold through Apple, so Apple hasn't checked it (notarized it), and macOS asks you to confirm it once. On <strong>macOS 15 Sequoia and later</strong>:</p>
+  <ol>
+    <li>Open your <span class="path">Applications</span> folder and double-click <strong>Pasteit</strong>. macOS says “Pasteit” Not Opened: click <strong>Done</strong>.</li>
+    <li>Open <a href="x-apple.systempreferences:com.apple.preference.security"><span class="path">System Settings › Privacy &amp; Security</span></a> (this link opens it; your browser asks first).</li>
+    <li>Scroll down to <strong>Security</strong>. Next to “Pasteit” was blocked to protect your Mac, click <strong>Open Anyway</strong>.</li>
+    <li>Enter your Mac's password, then click <strong>Open</strong>.</li>
+  </ol>
+  <p>On <strong>macOS 14 Sonoma</strong>: Control-click (or right-click) Pasteit in Applications, choose <strong>Open</strong>, then click <strong>Open</strong> again.</p>
+  <div class="note"><p><b>No Open Anyway button?</b> It shows only after you tried to open Pasteit, and for about an hour. Double-click Pasteit once more, click Done, and look again.</p></div>
+  <p>You do this once. Pasteit then opens its <strong>Welcome Guide</strong>, which walks you through the rest: the permissions below (with buttons that open the right page), the key that opens your clipboard, and where everything is. Open it again any time from the menu bar icon or <span class="path">Settings › Help</span>. Nothing is kept until macOS lets Pasteit read what you copy.</p>
 
   <h2 id="install-permissions">The permissions</h2>
   <div class="scroll"><table>

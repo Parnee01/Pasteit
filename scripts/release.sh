@@ -15,7 +15,8 @@
 #                                       certificate (scripts/release-cert.sh), not notarized, so people open it the first time with
 #                                       System Settings › Privacy & Security › Open Anyway. Every release is signed with that same
 #                                       certificate, so the permissions people gave Pasteit survive an update. Gives
-#                                       dist/Pasteit-VERSION.dmg and its SHA-256 in dist/Pasteit-VERSION.dmg.sha256.
+#                                       dist/Pasteit-VERSION.dmg, the same as dist/Pasteit.dmg (for a download link that is
+#                                       always the newest), and their SHA-256 in dist/Pasteit-VERSION.dmg.sha256.
 # Result in dist/: Pasteit.app and Pasteit.dmg. The version and build are Info.plist's.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -213,7 +214,9 @@ if [ -n "$free" ]; then
     mark_dmg
     named="$out/Pasteit-$version.dmg"
     mv "$dmg" "$named"
-    (cd "$out" && shasum -a 256 "Pasteit-$version.dmg" >"Pasteit-$version.dmg.sha256")
+    # The same image under a name that never changes too: .../releases/latest/download/Pasteit.dmg is then always the newest.
+    cp "$named" "$out/Pasteit.dmg"
+    (cd "$out" && shasum -a 256 "Pasteit-$version.dmg" "Pasteit.dmg" >"Pasteit-$version.dmg.sha256")
     echo "Free release: $named, version $version (build $build), signed with the \"$releaseName\" certificate, not notarized."
     cat "$out/Pasteit-$version.dmg.sha256"
     exit 0
