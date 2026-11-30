@@ -67,10 +67,10 @@
   .hero .brew button:hover { border-color: var(--ink-2); }
   .hero .meta { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-top: 18px; }
   .hero .meta small { margin-top: 0; }
-  .coffee-pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--sun); color: #2a2000; font: 650 13.5px/1 inherit; font-family: inherit; text-decoration: none; box-shadow: 0 6px 16px color-mix(in srgb, var(--sun) 35%, transparent); transition: transform .15s, box-shadow .15s; }
-  .coffee-pill:hover { transform: translateY(-1px); box-shadow: 0 9px 22px color-mix(in srgb, var(--sun) 45%, transparent); }
-  .coffee-pill svg { flex: none; }
-  @media (prefers-reduced-motion: reduce) { .coffee-pill, .coffee-pill:hover { transition: none; transform: none; } }
+  .button.coffee { background: var(--sun); color: #2a2000; box-shadow: 0 6px 16px color-mix(in srgb, var(--sun) 35%, transparent); transition: transform .15s, box-shadow .15s; }
+  .button.coffee:hover { transform: translateY(-1px); box-shadow: 0 9px 22px color-mix(in srgb, var(--sun) 50%, transparent); }
+  .button.coffee svg { flex: none; }
+  @media (prefers-reduced-motion: reduce) { .button.coffee, .button.coffee:hover { transition: none; transform: none; } }
 
   /* The Mac on the page: its desktop follows the page's light or dark look, as macOS would */
   :root { --desk: radial-gradient(60% 70% at 84% 14%, #fffbe2b0, transparent 70%), radial-gradient(55% 65% at 10% 92%, #ffe7a88c, transparent 70%), linear-gradient(122deg, #fff7d9, #ffeaa3 26%, #f9d56f 52%, #efbd4a 76%, #d9a23a);
@@ -239,6 +239,8 @@
   .closing .appicon { width: 104px; height: 104px; margin: 0 auto 28px; }
   .closing h2 { font-size: clamp(40px, 6vw, 76px); letter-spacing: -.05em; line-height: .98; margin: 0 auto 18px; max-width: 12ch; text-wrap: balance; }
   .closing p { margin: 0 0 30px; font-size: 19px; color: var(--ink-2); }
+  .closing .closing-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .closing .closing-note { margin: 18px 0 0; font-size: 15px; color: var(--muted); }
   footer { border-top: 1px solid var(--line); padding: 36px 0 60px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
   footer a { text-decoration: none; }
@@ -353,11 +355,11 @@
   #compose:empty::before { content: attr(data-placeholder); color: var(--mute); }
   .send { flex: none; width: calc(28 * var(--pt)); height: calc(28 * var(--pt)); border: 0; border-radius: 50%; background: #0a84ff; color: #fff; font: 700 calc(15 * var(--pt)) / 1 -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; display: grid; place-items: center; }
 
-  .demo-tray { --g-bg: rgba(255, 251, 238, .96); --g-edge: rgba(255, 255, 255, .85); --t-ink: #1d1b12; --t-mute: rgba(60, 50, 20, .62); --t-chip: rgba(0, 0, 0, .08); --t-field: rgba(255, 255, 255, .75); --c-bg: rgba(255, 255, 255, .94); --c-edge: rgba(0, 0, 0, .08);
+  .demo-tray { --g-bg: rgb(255, 251, 238); --g-edge: rgba(255, 255, 255, .85); --t-ink: #1d1b12; --t-mute: rgba(60, 50, 20, .62); --t-chip: rgba(0, 0, 0, .08); --t-field: rgba(255, 255, 255, .75); --c-bg: rgba(255, 255, 255, .94); --c-edge: rgba(0, 0, 0, .08);
                position: absolute; z-index: 40; left: calc(14 * var(--pt)); right: calc(14 * var(--pt)); bottom: calc(14 * var(--pt)); height: calc(300 * var(--pt)); border-radius: calc(26 * var(--pt)); background: var(--g-bg);
                box-shadow: 0 calc(20 * var(--pt)) calc(60 * var(--pt)) rgba(40, 26, 0, .35), inset 0 0 0 1px var(--g-edge); color: var(--t-ink); font-size: calc(14 * var(--pt)); transition: transform .4s var(--ease), opacity .25s; display: flex; flex-direction: column; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .demo-tray { --g-bg: rgba(36, 32, 22, .97); --g-edge: rgba(255, 255, 255, .14); --t-ink: #f3efe0; --t-mute: rgba(235, 228, 200, .62); --t-chip: rgba(255, 255, 255, .12); --t-field: rgba(0, 0, 0, .3); --c-bg: rgba(40, 36, 26, .94); --c-edge: rgba(255, 255, 255, .1); } }
-  :root[data-theme="dark"] .demo-tray { --g-bg: rgba(36, 32, 22, .97); --g-edge: rgba(255, 255, 255, .14); --t-ink: #f3efe0; --t-mute: rgba(235, 228, 200, .62); --t-chip: rgba(255, 255, 255, .12); --t-field: rgba(0, 0, 0, .3); --c-bg: rgba(40, 36, 26, .94); --c-edge: rgba(255, 255, 255, .1); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .demo-tray { --g-bg: rgb(36, 32, 22); --g-edge: rgba(255, 255, 255, .14); --t-ink: #f3efe0; --t-mute: rgba(235, 228, 200, .62); --t-chip: rgba(255, 255, 255, .12); --t-field: rgba(0, 0, 0, .3); --c-bg: rgba(40, 36, 26, .94); --c-edge: rgba(255, 255, 255, .1); } }
+  :root[data-theme="dark"] .demo-tray { --g-bg: rgb(36, 32, 22); --g-edge: rgba(255, 255, 255, .14); --t-ink: #f3efe0; --t-mute: rgba(235, 228, 200, .62); --t-chip: rgba(255, 255, 255, .12); --t-field: rgba(0, 0, 0, .3); --c-bg: rgba(40, 36, 26, .94); --c-edge: rgba(255, 255, 255, .1); }
   .demo-tray.closed { transform: translateY(calc(60 * var(--pt))); opacity: 0; pointer-events: none; }
   .dt-head { flex: none; display: flex; align-items: center; height: calc(54 * var(--pt)); padding: 0 calc(18 * var(--pt)); gap: calc(4 * var(--pt)); }
   .dt-tabs { display: flex; gap: calc(4 * var(--pt)); }
@@ -492,6 +494,8 @@
 
   @media (max-width: 860px) {
     .nav nav { display: none; }
+    .nav .button.coffee { padding: 0 11px; }
+    .nav .button.coffee span { display: none; }
     .hero { padding-block-start: 56px; }
     .head, .tour, .tour.flip, .tour.tall, .features, .keys, .grid2, .covers, .covers ul { grid-template-columns: 1fr; }
     .head, .tour { gap: 28px; }
@@ -527,6 +531,7 @@
       </g>
       <path transform="translate(66 13) rotate(9)" d="M5 30V12a3.5 3.5 0 0 1 7 0V40a6 6 0 0 1-12 0V8a8 8 0 0 1 16 0V36" fill="none" stroke="#3b2c05" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="cup" viewBox="0 0 24 24"><path d="M5 9h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" fill="currentColor"/><path d="M16 10.5h1.3a2.3 2.3 0 0 1 0 4.6H16" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 3.5c0 1 1 1 1 2s-1 1-1 2M12 3.5c0 1 1 1 1 2s-1 1-1 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></symbol>
     <symbol id="check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
@@ -537,6 +542,7 @@
     <nav aria-label="Sections"><a href="#try">Try it</a><a href="#features">Features</a><a href="#keys">Shortcuts</a><a href="#compare">Compare</a><a href="#pricing">Download</a><a href="docs.html">Docs</a></nav>
     <div class="end">
       <button class="theme" id="theme" aria-label="Switch between light and dark"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+      <a class="button coffee" href="https://buymeacoffee.com/parneeai20w" aria-label="Buy me a coffee"><svg width="18" height="18" aria-hidden="true"><use href="#cup"/></svg><span>Buy me a coffee</span></a>
       <a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">Download</a>
     </div>
   </div>
@@ -548,11 +554,10 @@
       <svg class="appicon" role="img" aria-label="Pasteit's icon"><use href="#appicon"/></svg>
       <h1><span>Copy it once.</span> <span>Paste it right.</span></h1>
       <p>Pasteit keeps everything you copy on your Mac, as cards you can search, pin and paste with a key. Type a short abbreviation in any app and your snippet appears.</p>
-      <div class="actions"><a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">Download free for Mac</a><a class="button plain" href="#try">Try it right here</a></div>
+      <div class="actions"><a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">Download free for Mac</a><a class="button coffee" href="https://buymeacoffee.com/parneeai20w"><svg width="18" height="18" aria-hidden="true"><use href="#cup"/></svg><span>Buy me a coffee</span></a><a class="button plain" href="#try">Try it right here</a></div>
       <div class="brew"><span>Or with Homebrew</span><code id="brewcmd">brew install --cask parnee01/tap/pasteit</code><button type="button" id="brewcopy">Copy</button></div>
       <div class="meta">
         <small>macOS 14 or later · Apple silicon and Intel · <a href="docs.html#install">How to install</a></small>
-        <a class="coffee-pill" href="https://buymeacoffee.com/parneeai20w"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" fill="#2a2000"/><path d="M16 10.5h1.3a2.3 2.3 0 0 1 0 4.6H16" fill="none" stroke="#2a2000" stroke-width="1.8"/><path d="M8.5 3.5c0 1 1 1 1 2s-1 1-1 2M12 3.5c0 1 1 1 1 2s-1 1-1 2" fill="none" stroke="#2a2000" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></svg>Buy me a coffee</a>
       </div>
     </div>
     <div class="hero-art" id="art" aria-hidden="true" title="Try it below">
@@ -762,7 +767,7 @@
       <div class="priceline">
         <div class="amount">Free</div>
         <small>Everything included.<br>MIT licence, no account.</small>
-        <div class="buyend"><a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">Download for Mac</a><a class="button plain" href="https://github.com/Parnee01/Pasteit">See it on GitHub</a><p class="note-soon">macOS 14 or later, Apple silicon and Intel. The first time, macOS asks you to confirm it once: <a href="docs.html#install-first">how</a>.</p></div>
+        <div class="buyend"><a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">Download for Mac</a><a class="button coffee" href="https://buymeacoffee.com/parneeai20w"><svg width="18" height="18" aria-hidden="true"><use href="#cup"/></svg><span>Buy me a coffee</span></a><a class="button plain" href="https://github.com/Parnee01/Pasteit">See it on GitHub</a><p class="note-soon">macOS 14 or later, Apple silicon and Intel. The first time, macOS asks you to confirm it once: <a href="docs.html#install-first">how</a>.</p></div>
       </div>
       <div class="calc">
         <div class="calc-top"><h3>What you'd pay over <span id="yearsText">3 years</span></h3><label for="years">Years <input type="range" id="years" min="1" max="5" step="1" value="3"></label></div>
@@ -856,7 +861,8 @@
     <svg class="appicon" role="img" aria-label="Pasteit's icon"><use href="#appicon"/></svg>
     <h2>Never lose a copy again.</h2>
     <p>Free and open source. Everything included, and nothing leaves your Mac.</p>
-    <a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">Download free for Mac</a>
+    <div class="closing-actions"><a class="button solid" href="https://github.com/Parnee01/Pasteit/releases/latest/download/Pasteit.dmg">Download free for Mac</a><a class="button coffee" href="https://buymeacoffee.com/parneeai20w"><svg width="18" height="18" aria-hidden="true"><use href="#cup"/></svg><span>Buy me a coffee</span></a></div>
+    <p class="closing-note">Pasteit is free. If it saves you time, a coffee helps keep it going.</p>
   </section>
 </main>
 

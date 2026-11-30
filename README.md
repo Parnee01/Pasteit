@@ -16,6 +16,8 @@ types your snippets for you, and keeps it all on your Mac.
 
 Or with Homebrew: `brew install --cask parnee01/tap/pasteit`
 
+**Pasteit is free, with every feature included.** If it saves you time, please [buy me a coffee](https://buymeacoffee.com/parneeai20w) ☕
+
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14%20or%20later-1b1c1f?style=flat-square)
 ![Apple silicon and Intel](https://img.shields.io/badge/Apple%20silicon%20%26%20Intel-universal-1b1c1f?style=flat-square)
 ![Free](https://img.shields.io/badge/price-free-2fb457?style=flat-square)
@@ -189,7 +191,7 @@ and has no dependencies. `scripts/release.sh` makes a release's disk image (see 
 
 Pasteit is free, with every feature included. If it saves you time, you can buy me a coffee:
 
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/parneeai20w)
+<a href="https://buymeacoffee.com/parneeai20w"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="54"></a>
 
 Starring Pasteit here on GitHub and telling a friend helps too.
 

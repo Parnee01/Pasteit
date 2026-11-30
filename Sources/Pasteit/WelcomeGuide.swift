@@ -1,9 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// Where Pasteit's guide lives on the web: the welcome guide's last step and Settings' help open it.
+/// Pasteit's pages on the web: the guide (the welcome guide's last step and Settings' help open it) and the page where
+/// people who like Pasteit can buy its maker a coffee (Settings' support section opens it).
 enum Pasteit {
     static let guideURL = URL(string: "https://github.com/Parnee01/Pasteit#readme")!
+    static let coffeeURL = URL(string: "https://buymeacoffee.com/parneeai20w")!
 }
 
 /// The welcome guide's steps, in the order they are shown.

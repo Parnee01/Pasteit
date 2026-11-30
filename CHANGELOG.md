@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Settings has a **Support Pasteit** section, with a Buy Me a Coffee button that opens the page in your browser.
+
 ## 1.0: the first release
 
 Pasteit is a free, open-source clipboard manager for macOS 14 and later, on Apple silicon and Intel Macs.

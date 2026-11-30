@@ -42,6 +42,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             HowToSection(showWelcomeGuide: actions.showWelcomeGuide)
+            SupportSection()
 
             Section {
                 ReadingStatusRow(state: $reading)
@@ -274,6 +275,40 @@ struct HowToSection: View {
         } header: {
             Text("How to use Pasteit")
         }
+    }
+}
+
+/// "Support Pasteit", under "How to use Pasteit": Pasteit is free, and this button opens its Buy Me a Coffee page in the browser.
+struct SupportSection: View {
+    var body: some View {
+        Section {
+            HStack(spacing: 12) {
+                Text("Pasteit is free, with every feature included. If it saves you time, you can buy me a coffee.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                Button { NSWorkspace.shared.open(Pasteit.coffeeURL) } label: {
+                    Label("Buy Me a Coffee", systemImage: "cup.and.saucer.fill")
+                }
+                .buttonStyle(CoffeeButtonStyle())
+            }
+        } header: {
+            Text("Support Pasteit")
+        }
+    }
+}
+
+/// Yellow with dark writing, as on Pasteit's website, whether or not the window is in front (a prominent system button turns
+/// grey in a window that is not, and its dark writing would then be lost in dark mode).
+private struct CoffeeButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color(red: 0.16, green: 0.13, blue: 0))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(Color(red: 1, green: 0.82, blue: 0.16).opacity(configuration.isPressed ? 0.75 : 1)))
+            .contentShape(Capsule())
     }
 }
 
