@@ -19,7 +19,8 @@ struct SettingsActions {
     var showWelcomeGuide: () -> Void = {}
 }
 
-/// Pasteit's settings: the shortcut, how pasting works, how much history to keep, which apps to ignore, and login.
+/// Pasteit's settings, one page at a time from a sidebar with a search field: the layout, the shortcuts, snippets, history and
+/// privacy, what macOS allows, and help.
 struct SettingsView: View {
     @AppStorage(Prefs.historyLimitKey) private var limit = 500
     @AppStorage(Prefs.clearOnQuitKey) private var clearOnQuit = false
@@ -27,6 +28,9 @@ struct SettingsView: View {
     @AppStorage(Prefs.retentionDaysKey) private var retentionDays = 0
     @AppStorage(Prefs.hideFromSharingKey) private var hideFromSharing = false
     @AppStorage(Prefs.readPicturesKey) private var readPictures = true
+    @AppStorage(Prefs.edgeOpenKey) private var edgeOpen = false
+    @AppStorage(Prefs.edgeKey) private var edgeName = ScreenEdge.right.rawValue
+    @AppStorage(Prefs.edgeWaitKey) private var edgeWait = 0.4
     @State private var allowed = Paster.isAllowed()
     @State private var screenAllowed = ScreenTextCapture.hasPermission
     @State private var reading = ClipboardAccess.state
@@ -34,24 +38,100 @@ struct SettingsView: View {
     @State private var snippetList: [(item: ClipItem, board: String)] = []
     @State private var opensAtLogin = SettingsView.isApp && SMAppService.mainApp.status == .enabled
     @State private var ignored = Prefs.ignoredApps
+    @State private var page: SettingsPage
+    @State private var search = ""
     let actions: SettingsActions
+
+    init(actions: SettingsActions, page: SettingsPage = .general) {
+        self.actions = actions
+        _page = State(initialValue: page)
+    }
 
     /// Opening at login needs an app bundle, which a `swift run` build isn't.
     private static let isApp = Bundle.main.bundleURL.pathExtension == "app"
 
     var body: some View {
-        Form {
-            HowToSection(showWelcomeGuide: actions.showWelcomeGuide)
-            SupportSection()
-
-            Section {
-                ReadingStatusRow(state: $reading)
-            } header: {
-                Text("Reading the clipboard")
-            } footer: {
-                Text(ReadingStatusRow.note(reading)).foregroundStyle(.secondary)
+        HStack(spacing: 0) {
+            sidebar
+            Divider()
+            Form {
+                Section {
+                } header: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(page.title).font(.title2.weight(.semibold)).foregroundStyle(.primary)
+                        Text(page.summary).font(.callout).foregroundStyle(.secondary)
+                    }
+                    .textCase(nil)
+                    .padding(.bottom, 6)
+                }
+                content(of: page)
             }
+            .formStyle(.grouped)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(minWidth: 720, idealWidth: 720, minHeight: 480, idealHeight: 600)
+        .onAppear { refreshSnippets() }
+        .onReceive(NotificationCenter.default.publisher(for: .pasteitSnippetsChanged)) { _ in refreshSnippets() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            allowed = Paster.isAllowed() // it may have been turned on in System Settings meanwhile
+            screenAllowed = ScreenTextCapture.hasPermission
+            reading = ClipboardAccess.state
+            refreshSnippets()
+            opensAtLogin = Self.isApp && SMAppService.mainApp.status == .enabled
+        }
+    }
 
+    /// The search field and the list of pages; the Permissions page has an orange dot while something it needs is not allowed.
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TextField("Search settings", text: $search)
+                .textFieldStyle(.roundedBorder)
+                .onChange(of: search) { _, text in
+                    if !page.matches(text), let first = SettingsPage.allCases.first(where: { $0.matches(text) }) { page = first }
+                }
+            let shown = SettingsPage.allCases.filter { $0.matches(search) }
+            if shown.isEmpty {
+                Text("No setting has “\(search)”.").font(.callout).foregroundStyle(.secondary).padding(.horizontal, 6)
+            }
+            ForEach(shown) { item in
+                Button { page = item } label: { sidebarRow(item) }
+                    .buttonStyle(.plain)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 14)
+        .frame(width: 200)
+        .background(.background.secondary)
+    }
+
+    private func sidebarRow(_ item: SettingsPage) -> some View {
+        let selected = item == page
+        return HStack(spacing: 9) {
+            Image(systemName: item.symbol)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(item.tint, in: RoundedRectangle(cornerRadius: 6))
+            Text(item.title).fontWeight(selected ? .semibold : .regular)
+            Spacer(minLength: 0)
+            if item == .permissions && needsPermission {
+                Circle().fill(.orange).frame(width: 8, height: 8).help("Something here is not allowed yet")
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(RoundedRectangle(cornerRadius: 7).fill(selected ? Color.accentColor.opacity(0.18) : .clear))
+        .contentShape(Rectangle())
+        .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
+    }
+
+    /// Reading copies and pasting are what Pasteit is for; Screen Recording only serves one command, so it gets no dot.
+    private var needsPermission: Bool { reading != .allowed || !allowed }
+
+    @ViewBuilder private func content(of page: SettingsPage) -> some View {
+        switch page {
+        case .general:
             Section {
                 TrayLayoutPicker()
             } header: {
@@ -62,6 +142,34 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle("Open the clipboard from a screen edge", isOn: $edgeOpen)
+                Picker("Edge", selection: $edgeName) {
+                    ForEach(ScreenEdge.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .disabled(!edgeOpen)
+                Picker("Hold the pointer there for", selection: $edgeWait) {
+                    ForEach(Prefs.edgeWaits, id: \.self) { Text("\($0.formatted()) s").tag($0) }
+                }
+                .disabled(!edgeOpen)
+            } header: {
+                Text("Screen edge")
+            } footer: {
+                Text("Push the pointer against the edge and hold it there: the clipboard opens, as with its shortcut. The corners are left for macOS's hot corners, and an edge that leads to another display doesn't count. Nothing happens while you drag something there.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle("Open Pasteit at login", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
+                    .disabled(!Self.isApp)
+            } header: {
+                Text("Login")
+            } footer: {
+                if !Self.isApp {
+                    Text("Available in Pasteit.app (scripts/install.sh).").foregroundStyle(.secondary)
+                }
+            }
+        case .shortcuts:
+            Section {
                 ForEach(ShortcutSlot.allCases, id: \.self) { slot in ShortcutRow(slot: slot, actions: actions) }
             } header: {
                 Text("Shortcuts")
@@ -69,23 +177,7 @@ struct SettingsView: View {
                 Text("Click a key, then type the new one. It needs ⌃ or ⌘. Esc cancels. The clipboard's key also closes it again.")
                     .foregroundStyle(.secondary)
             }
-
-            Section {
-                ScreenStatusRow(allowed: screenAllowed)
-            } header: {
-                Text("Copy text from the screen")
-            } footer: {
-                Text(ScreenStatusRow.note(screenAllowed)).foregroundStyle(.secondary)
-            }
-
-            Section {
-                PastingStatusRow(allowed: allowed)
-            } header: {
-                Text("Pasting")
-            } footer: {
-                Text(PastingStatusRow.note(allowed)).foregroundStyle(.secondary)
-            }
-
+        case .snippets:
             Section {
                 Toggle("Type snippets when I type their abbreviation", isOn: $expandSnippets)
                     .onChange(of: expandSnippets) { _, on in
@@ -114,7 +206,7 @@ struct SettingsView: View {
                 Text("Pasteit listens to the keyboard only while this is on and a snippet has an abbreviation. It keeps just the last few characters in memory to spot one, and never saves or sends what you type. It never sees a password field.")
                     .foregroundStyle(.secondary)
             }
-
+        case .privacy:
             Section {
                 Picker("Keep the last", selection: Binding(get: { limit }, set: { chooseLimit($0) })) {
                     ForEach(Prefs.limits, id: \.self) { Text("\($0) items").tag($0) }
@@ -163,28 +255,33 @@ struct SettingsView: View {
                 Text("Copies that a password manager marks as secret are never kept, whatever is listed here.")
                     .foregroundStyle(.secondary)
             }
+        case .permissions:
+            Section {
+                ReadingStatusRow(state: $reading)
+            } header: {
+                Text("Reading the clipboard")
+            } footer: {
+                Text(ReadingStatusRow.note(reading)).foregroundStyle(.secondary)
+            }
 
             Section {
-                Toggle("Open Pasteit at login", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
-                    .disabled(!Self.isApp)
+                PastingStatusRow(allowed: allowed)
             } header: {
-                Text("General")
+                Text("Pasting")
             } footer: {
-                if !Self.isApp {
-                    Text("Available in Pasteit.app (scripts/install.sh).").foregroundStyle(.secondary)
-                }
+                Text(PastingStatusRow.note(allowed)).foregroundStyle(.secondary)
             }
-        }
-        .formStyle(.grouped)
-        .frame(width: 500)
-        .onAppear { refreshSnippets() }
-        .onReceive(NotificationCenter.default.publisher(for: .pasteitSnippetsChanged)) { _ in refreshSnippets() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            allowed = Paster.isAllowed() // it may have been turned on in System Settings meanwhile
-            screenAllowed = ScreenTextCapture.hasPermission
-            reading = ClipboardAccess.state
-            refreshSnippets()
-            opensAtLogin = Self.isApp && SMAppService.mainApp.status == .enabled
+
+            Section {
+                ScreenStatusRow(allowed: screenAllowed)
+            } header: {
+                Text("Copy text from the screen")
+            } footer: {
+                Text(ScreenStatusRow.note(screenAllowed)).foregroundStyle(.secondary)
+            }
+        case .help:
+            HowToSection(showWelcomeGuide: actions.showWelcomeGuide)
+            SupportSection()
         }
     }
 

@@ -241,7 +241,7 @@ struct WelcomeGuideView: View {
                     }
                 }
             }
-            Note("Change the key in Settings › Shortcuts, and how the clipboard looks in Settings › Clipboard layout.")
+            Note("Change the key in Settings › Shortcuts, and how the clipboard looks in Settings › General.")
         }
     }
 

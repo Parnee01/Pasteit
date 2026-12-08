@@ -278,17 +278,19 @@ final class PasteController: NSObject, NSSearchFieldDelegate {
         return filter.narrowsItems ? found.filter { filter.allows($0) } : found
     }
 
-    private func count(in place: TrayTab) -> Int {
+    private func count(in place: TrayTab) -> Int { items(in: place).count }
+
+    private func items(in place: TrayTab) -> [ClipItem] {
         switch place {
-        case .history: store.items.count
-        case .board(let id): pinboards.board(id)?.items.count ?? 0
+        case .history: store.items
+        case .board(let id): pinboards.board(id)?.items ?? []
         }
     }
 
     private func refresh(selecting index: Int) {
         let board = currentBoard
-        view.tabs.entries = [TabsView.Entry(tab: .history, title: "History", color: nil)]
-            + pinboards.boards.map { TabsView.Entry(tab: .board($0.id), title: $0.name, color: $0.color.color) }
+        view.tabs.entries = [TabsView.Entry(tab: .history, title: "History", color: nil, count: store.items.count)]
+            + pinboards.boards.map { TabsView.Entry(tab: .board($0.id), title: $0.name, color: $0.color.color, count: $0.items.count) }
         view.tabs.selected = tab
         view.cards.boardColor = filter.places.isEmpty ? board?.color.color : nil // several lists: each card has its own colour
         view.cards.pinColors = Dictionary(pinboards.boards.flatMap { board in board.items.map { ($0.id, board.color.color) } }, uniquingKeysWith: { first, _ in first })
@@ -648,13 +650,15 @@ final class PasteController: NSObject, NSSearchFieldDelegate {
 
         menu.addItem(.separator())
         menu.addItem(NSMenuItem.sectionHeader(title: "Type"))
+        let counts = SearchFilter.kindCounts(places.flatMap(items(in:))) // in the lists being searched, before any filter
         for kind in SearchFilter.kindOrder {
-            add(menuItem(kind.title, symbol: kind.symbol) { [weak self] in
+            let entry = add(menuItem(kind.title, symbol: kind.symbol) { [weak self] in
                 guard let self else { return }
                 var next = filter
                 next.kinds = toggled(kind, in: filter.kinds)
                 setFilter(next)
             }, on: filter.kinds.contains(kind))
+            entry.badge = NSMenuItemBadge(count: counts[kind] ?? 0)
         }
 
         menu.addItem(.separator())

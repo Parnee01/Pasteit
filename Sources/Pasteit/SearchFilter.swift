@@ -36,6 +36,11 @@ struct SearchFilter: Equatable {
     var narrowsItems: Bool { !kinds.isEmpty || appID != nil || age != nil }
     var isActive: Bool { narrowsItems || !places.isEmpty }
 
+    /// How many of the items are of each kind, for the counts beside the kinds in the filter menu.
+    static func kindCounts(_ items: [ClipItem]) -> [ClipItem.Kind: Int] {
+        Dictionary(grouping: items, by: \.kind).mapValues(\.count)
+    }
+
     func allows(_ item: ClipItem, now: Date = Date(), calendar: Calendar = .current) -> Bool {
         if !kinds.isEmpty, !kinds.contains(item.kind) { return false }
         if let appID, item.appID != appID { return false }

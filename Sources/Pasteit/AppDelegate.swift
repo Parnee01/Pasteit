@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var capturingText = false
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
+    private let edgeWatcher = EdgeWatcher()
     private var guideWindow: NSWindow?
     private var askedAccessibility = false
 
@@ -99,6 +100,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             guard let service = self?.snippetService, service.state == .needsInputMonitoring || service.state == .needsAccessibility else { return }
             service.refresh()
         }
+        edgeWatcher.open = { [weak self] in
+            guard let self, !controller.isShowing else { return }
+            controller.show()
+        }
+        edgeWatcher.configure(on: Prefs.edgeOpen, edge: Prefs.edge, wait: Prefs.edgeWait)
         let actions: [ShortcutSlot: () -> Void] = [.tray: { [weak self] in self?.controller.toggle() },
                                                   .capture: { [weak self] in self?.copyTextFromScreen() },
                                                   .pause: { [weak self] in self?.togglePause(announcing: true) },
@@ -229,6 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             pinboards.clearPictureText()
         }
         store.retention = Prefs.retention
+        edgeWatcher.configure(on: Prefs.edgeOpen, edge: Prefs.edge, wait: Prefs.edgeWait)
         for (slot, manager) in keyManagers where !manager.suspended && manager.wanted != slot.combo { manager.use(slot.combo) }
     }
 
@@ -544,9 +551,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             let window = NSWindow(contentViewController: host)
             window.title = "Pasteit Settings"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-            // As tall as the form, but never taller than the screen: the form scrolls inside a window that fits.
+            // A sidebar and one page at a time, never taller than the screen: a long page scrolls inside the window.
             let room = (NSScreen.main?.visibleFrame.height ?? 800) - 90
-            window.setContentSize(NSSize(width: 500, height: min(host.view.fittingSize.height, room)))
+            window.setContentSize(NSSize(width: 720, height: min(600, room)))
             window.isReleasedWhenClosed = false
             window.applySharingPreference()
             window.center()

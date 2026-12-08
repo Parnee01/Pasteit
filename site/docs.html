@@ -234,7 +234,7 @@
   </ol>
   <p>On <strong>macOS 14 Sonoma</strong>: Control-click (or right-click) Pasteit in Applications, choose <strong>Open</strong>, then click <strong>Open</strong> again.</p>
   <div class="note"><p><b>No Open Anyway button?</b> It shows only after you tried to open Pasteit, and for about an hour. Double-click Pasteit once more, click Done, and look again.</p></div>
-  <p>You do this once. Pasteit then opens its <strong>Welcome Guide</strong>, which walks you through the rest: the permissions below (with buttons that open the right page), the key that opens your clipboard, and where everything is. Open it again any time from the menu bar icon or <span class="path">Settings › Help</span>. Nothing is kept until macOS lets Pasteit read what you copy.</p>
+  <p>You do this once. Pasteit then opens its <strong>Welcome Guide</strong>, which walks you through the rest: the permissions below (with buttons that open the right page), the key that opens your clipboard, and where everything is. Open it again any time from the menu bar icon or <span class="path">Settings › Help &amp; Support</span>. Nothing is kept until macOS lets Pasteit read what you copy.</p>
 
   <h2 id="install-permissions">The permissions</h2>
   <div class="scroll"><table>
@@ -260,9 +260,13 @@
 
   <h2 id="tray-open">Open and close it</h2>
   <p>Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd>, or choose <strong>Show Clipboard</strong> in the menu bar. Press the same keys again, or <kbd>Esc</kbd>, or click outside it, to close it. <a href="#settings">Settings</a> lets you pick another shortcut.</p>
+  <p>You can also open it from a screen edge: switch on <span class="path">Settings › General › Open the clipboard from a screen edge</span>, choose the edge and how long to hold the pointer there (0.2, 0.4 or 0.8 seconds), then push the pointer against that edge. The corners are left alone for macOS's hot corners, an edge that leads on to another display doesn't count, and nothing opens while you drag something.</p>
 
   <h2 id="tray-cards">The cards</h2>
   <p>Each copy is a card: text, a link, a colour, a picture, or files. A card shows the app it came from, how long ago, and what it holds. The first nine carry a number. Copying something you already have moves it to the front instead of making a second one.</p>
+  <p>A copy that is code (Swift, JavaScript, Python, shell commands, JSON, HTML, CSS or SQL) gets a dark card, coloured like an editor, with its language and number of lines at the bottom. Pasteit guesses from the text alone, on your Mac, and leaves anything it isn't sure of as plain text.</p>
+  <p>A copied colour (hex, <code>rgb()</code> or <code>hsl()</code>) fills its whole card, with the hex in large type and the RGB and HSL forms under it.</p>
+  <p>A small label at the top of each card says what it is, and a yellow <strong>Pinned</strong> label marks a pinned copy in the history. Each tab shows how many items it holds, and the filter menu shows how many of each kind there are.</p>
 
   <h2 id="tray-choose">Choose and paste</h2>
   <table><tbody>
@@ -510,7 +514,7 @@
   <ul>
     <li>It happens in the background, one picture at a time, at low priority, using Apple's text recognition. Nothing leaves your Mac.</li>
     <li>The words are kept with the picture and removed with it. Pictures you copied before are read once. Pinned pictures are read too.</li>
-    <li>Turn it off in <span class="path">Settings › History › Read the words in pictures</span>; the words already read are then forgotten.</li>
+    <li>Turn it off in <span class="path">Settings › History &amp; Privacy › Read the words in pictures</span>; the words already read are then forgotten.</li>
   </ul>
   <h2 id="words-copy">Copy a picture's words</h2>
   <p>Press <kbd>⌘</kbd><kbd>T</kbd> on a picture card, or choose <strong>Copy Text from Picture</strong>. The words go on the clipboard and into the history. If you copied something else while it was reading, yours stays on the clipboard and the words go to the history only.</p>
@@ -566,15 +570,15 @@
   <h2 id="privacy-skip">What's never kept</h2>
   <ul>
     <li>Copies that an app marks as secret, as password managers do, or as temporary or generated.</li>
-    <li>Copies from apps you list in <span class="path">Settings › Never keep copies from</span> (click <strong>Add App…</strong>).</li>
+    <li>Copies from apps you list in <span class="path">Settings › History &amp; Privacy › Never keep copies from</span> (click <strong>Add App…</strong>).</li>
     <li>Anything while the history is paused: <kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd>, or <strong>Pause Clipboard History</strong> in the menu.</li>
   </ul>
 
   <h2 id="privacy-time">How long things stay</h2>
-  <p><span class="path">Settings › History</span> has <strong>Keep the last</strong> (100 to 5,000 items; 500 is the default) and <strong>Keep copies for</strong> (for ever, a day, a week, a month, three months, a year). Choosing a shorter time says how many copies it deletes and asks first. A copy you copy or paste again counts from then. Pinned items are never removed this way. <strong>Clear the history when Pasteit quits</strong> and <strong>Clear History…</strong> delete everything but your pinned items.</p>
+  <p><span class="path">Settings › History &amp; Privacy</span> has <strong>Keep the last</strong> (100 to 5,000 items; 500 is the default) and <strong>Keep copies for</strong> (for ever, a day, a week, a month, three months, a year). Choosing a shorter time says how many copies it deletes and asks first. A copy you copy or paste again counts from then. Pinned items are never removed this way. <strong>Clear the history when Pasteit quits</strong> and <strong>Clear History…</strong> delete everything but your pinned items.</p>
 
   <h2 id="privacy-sharing">Hide from screen sharing</h2>
-  <p>The switch in <span class="path">Settings › Privacy</span> asks macOS to keep Pasteit's windows (the tray, its notes, the editor, Settings and its dialogs) out of screen sharing, recordings and screenshots. Some screen-sharing apps ignore this on newer versions of macOS, and the menu bar's list of recent copies can't be hidden, so check with a test call before you rely on it.</p>
+  <p>The switch in <span class="path">Settings › History &amp; Privacy</span> asks macOS to keep Pasteit's windows (the tray, its notes, the editor, Settings and its dialogs) out of screen sharing, recordings and screenshots. Some screen-sharing apps ignore this on newer versions of macOS, and the menu bar's list of recent copies can't be hidden, so check with a test call before you rely on it.</p>
 </article>
 
 <!-- ───────────────────────── Reference ───────────────────────── -->

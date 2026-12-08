@@ -1,8 +1,22 @@
 # Changelog
 
-## Unreleased
+## 1.1: an easier Settings, a screen-edge trigger and new cards
 
-- Settings has a **Support Pasteit** section, with a Buy Me a Coffee button that opens the page in your browser.
+- **Settings is easier to find your way in:** six short pages in a sidebar (General, Shortcuts, Snippets, History & Privacy,
+  Permissions, Help & Support) instead of one long list, a search field that finds the page a setting is on, and every
+  permission on one page, with an orange dot beside it while Pasteit can't read copies or paste.
+- **Open from a screen edge** (off until you switch it on in Settings › General): push the pointer against the edge you
+  choose and hold it there for 0.2, 0.4 or 0.8 seconds, and the clipboard opens. Corners and edges that lead to another
+  display don't count.
+- **Code cards:** a copy that is code (Swift, JavaScript, Python, shell commands, JSON, HTML, CSS or SQL) shows on a dark
+  card in a monospaced type, its keywords, strings, comments and numbers in colour, with the language and line count at
+  the bottom. The guess is made on this Mac from the text alone, and errs towards plain text.
+- **Colour cards** are the colour itself, from edge to edge, with the hex in large type and its RGB and HSL forms under
+  it, written in dark or white by how light the colour is.
+- **Kind labels and counts:** each card says what it is (Text, Link, Colour, Picture, Files, or the language of code) and
+  "Pinned" when a pinned copy shows among the history; each tab shows how many items it holds, and the filter menu how
+  many of each kind there are.
+- Settings › Help & Support has a Buy Me a Coffee button that opens the page in your browser.
 
 ## 1.0: the first release
 

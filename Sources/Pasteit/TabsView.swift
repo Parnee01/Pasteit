@@ -18,7 +18,8 @@ final class TabsView: NSView {
         var tab: TrayTab
         var title: String
         var color: NSColor?
-        static func == (a: Entry, b: Entry) -> Bool { a.tab == b.tab && a.title == b.title && a.color == b.color }
+        var count: Int? // how many items the list holds, shown after its name
+        static func == (a: Entry, b: Entry) -> Bool { a.tab == b.tab && a.title == b.title && a.color == b.color && a.count == b.count }
     }
 
     static let height: CGFloat = 28, maxTabWidth: CGFloat = 150, minTabWidth: CGFloat = 44
@@ -64,8 +65,20 @@ final class TabsView: NSView {
 
     private static let font = NSFont.systemFont(ofSize: 13, weight: .medium)
 
+    private static let countFont = NSFont.systemFont(ofSize: 11, weight: .semibold)
+
+    /// The tab's name, and its count in smaller, fainter type.
+    private func label(of entry: Entry, ink: NSColor) -> NSAttributedString {
+        let text = NSMutableAttributedString(string: entry.title, attributes: [.font: Self.font, .foregroundColor: ink])
+        if let count = entry.count {
+            text.append(NSAttributedString(string: "  \(count.formatted())", attributes: [.font: Self.countFont, .foregroundColor: NSColor.tertiaryLabelColor,
+                                                                                         .baselineOffset: 0.5]))
+        }
+        return text
+    }
+
     private func width(of entry: Entry) -> CGFloat {
-        let text = ceil(NSAttributedString(string: entry.title, attributes: [.font: Self.font]).size().width)
+        let text = ceil(label(of: entry, ink: .labelColor).size().width)
         return min(text + (entry.color == nil ? 2 * inset : 2 * inset + 14), Self.maxTabWidth)
     }
 
@@ -125,7 +138,9 @@ final class TabsView: NSView {
             let style = NSMutableParagraphStyle()
             style.lineBreakMode = .byTruncatingTail
             let ink = isSelected || isDrop ? NSColor.labelColor : NSColor.secondaryLabelColor
-            NSAttributedString(string: entry.title, attributes: [.font: Self.font, .foregroundColor: ink, .paragraphStyle: style])
+            let text = NSMutableAttributedString(attributedString: label(of: entry, ink: ink))
+            text.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: text.length))
+            text
                 .draw(with: CGRect(x: x, y: r.midY - 8, width: max(0, r.maxX - inset - x), height: 17), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
         }
         let plus = hovered == entries.count ? NSColor.labelColor.withAlphaComponent(0.07) : .clear

@@ -225,36 +225,120 @@ final class CardsView: NSView, NSDraggingSource {
     private static func cardBackground(dark: Bool) -> NSColor { dark ? NSColor(white: 0.16, alpha: 0.94) : NSColor(white: 1, alpha: 0.9) }
 
     private func drawCard(_ i: Int) {
+        let item = items[i], code = language(of: item)
+        let paint = item.kind == .color ? ColorValue(item.text ?? "") : nil
+        // A code card is dark in light mode too, like an editor; a colour card is the colour itself, written on in dark or white
+        // by how light it is. Everything on them is drawn as in that mode, so the usual label colours can be read.
+        let look: NSAppearance.Name? = code != nil ? .darkAqua : paint.map { $0.nsColor.brightness709 > 0.62 ? .aqua : .darkAqua }
+        guard let look, let appearance = NSAppearance(named: look) else { return drawCardContents(i, code: nil, paint: nil) }
+        appearance.performAsCurrentDrawingAppearance { drawCardContents(i, code: code, paint: paint) }
+    }
+
+    private func drawCardContents(_ i: Int, code: CodeText.Language?, paint: ColorValue?) {
         let item = items[i], r = frame(ofCard: i), isSelected = i == selected
-        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let dark = NSAppearance.currentDrawing().bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let shape = NSBezierPath(roundedRect: r, xRadius: 16, yRadius: 16)
-        fillCard(shape, selected: isSelected, dark: dark)
+        fillCard(shape, selected: isSelected, dark: dark, fill: paint?.nsColor ?? (code != nil ? Self.codeBackground : nil))
 
         NSGraphicsContext.saveGraphicsState()
         shape.addClip()
-        drawBand(item, in: CGRect(x: r.minX, y: r.minY, width: r.width, height: Self.band), dark: dark)
-        let body = CGRect(x: r.minX, y: r.minY + Self.band, width: r.width, height: r.height - Self.band - Self.footer).insetBy(dx: 12, dy: 8)
+        drawBand(item, in: CGRect(x: r.minX, y: r.minY, width: r.width, height: Self.band), dark: dark, wash: paint == nil ? nil : NSColor.black.withAlphaComponent(0.12))
+        var body = CGRect(x: r.minX, y: r.minY + Self.band, width: r.width, height: r.height - Self.band - Self.footer).insetBy(dx: 12, dy: 8)
+        let labelled = drawKindLabels(item, code: code, at: CGPoint(x: body.minX, y: body.minY))
+        body = CGRect(x: body.minX, y: labelled + 6, width: body.width, height: body.maxY - labelled - 6)
         switch item.kind {
+        case .text where code != nil: drawCode(item.text ?? "", language: code ?? .shell, in: body)
         case .text: drawText(item.text ?? "", in: body)
         case .link: drawLink(item.text ?? "", in: body)
+        case .color where paint != nil: drawColorNames(paint ?? ColorValue(red: 0, green: 0, blue: 0), in: body)
         case .color: drawColor(item.text ?? "", in: body.insetBy(dx: -2, dy: 0))
         case .image: drawImage(item, in: body.insetBy(dx: -2, dy: 0))
         case .files: drawFiles(item, in: body)
         }
-        drawFooter(item, index: i, in: CGRect(x: r.minX, y: r.maxY - Self.footer, width: r.width, height: Self.footer))
+        drawFooter(item, index: i, code: code, in: CGRect(x: r.minX, y: r.maxY - Self.footer, width: r.width, height: Self.footer))
         NSGraphicsContext.restoreGraphicsState()
         strokeCard(item, in: r, radius: 16, shape: shape, selected: isSelected, dark: dark)
     }
 
+    // MARK: Kind labels
+
+    /// The small labels at the top of a card: what it is ("Swift" for code, else its kind) and "Pinned" for a pinned copy seen
+    /// among the history. Returns where the labels end, so the card's contents start under them.
+    private func drawKindLabels(_ item: ClipItem, code: CodeText.Language?, at origin: CGPoint) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: 9.5, weight: .bold)
+        var labels: [(String, NSColor, NSColor)] = [(Self.kindName(item.kind, code: code).uppercased(), NSColor.labelColor.withAlphaComponent(0.08), .secondaryLabelColor)]
+        if pinColors[item.id] != nil, boardColor == nil { // on a pinboard's tab everything is pinned, so it isn't said
+            labels.append(("PINNED", NSColor(srgbRed: 1, green: 0.82, blue: 0.16, alpha: 0.9), NSColor(srgbRed: 0.35, green: 0.25, blue: 0, alpha: 1)))
+        }
+        var x = origin.x
+        for (text, fill, ink) in labels {
+            let written = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: ink, .kern: 0.4])
+            let chip = CGRect(x: x, y: origin.y, width: ceil(written.size().width) + 12, height: 16)
+            fill.setFill()
+            NSBezierPath(roundedRect: chip, xRadius: 5, yRadius: 5).fill()
+            written.draw(at: CGPoint(x: chip.minX + 6, y: chip.midY - written.size().height / 2))
+            x = chip.maxX + 5
+        }
+        return origin.y + 16
+    }
+
+    static func kindName(_ kind: ClipItem.Kind, code: CodeText.Language?) -> String {
+        if let code { return code.title }
+        switch kind {
+        case .text: return "Text"
+        case .link: return "Link"
+        case .color: return "Colour"
+        case .image: return "Picture"
+        case .files: return "Files"
+        }
+    }
+
+    // MARK: Code cards
+
+    private static let codeBackground = NSColor(srgbRed: 0.12, green: 0.118, blue: 0.1, alpha: 0.97)
+    private var languages: [UUID: (text: String, language: CodeText.Language?)] = [:] // the guess for each text, made once
+
+    /// The language of a text copy that is code, or nil; remembered per item, and guessed again if its text was edited.
+    func language(of item: ClipItem) -> CodeText.Language? {
+        guard item.kind == .text, let text = item.text else { return nil }
+        if let known = languages[item.id], known.text == text { return known.language }
+        let guess = CodeText.language(of: text)
+        languages[item.id] = (text, guess)
+        return guess
+    }
+
+    /// The code in a small monospaced type, its keywords, strings, comments and numbers in colour, as an editor shows it.
+    private func drawCode(_ text: String, language: CodeText.Language, in r: CGRect) {
+        let shown = String(text.trimmingCharacters(in: .newlines).prefix(700))
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byTruncatingTail // one line per line of code, cut with "…" where the card ends
+        let font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
+        let code = NSMutableAttributedString(string: shown, attributes: [.font: font, .foregroundColor: NSColor(srgbRed: 0.91, green: 0.89, blue: 0.83, alpha: 1), .paragraphStyle: style])
+        for (range, token) in CodeText.tokens(in: shown, language: language) {
+            code.addAttribute(.foregroundColor, value: Self.ink(for: token), range: range)
+        }
+        code.draw(with: r, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+    }
+
+    private static func ink(for token: CodeText.Token) -> NSColor {
+        switch token {
+        case .keyword: NSColor(srgbRed: 1, green: 0.48, blue: 0.7, alpha: 1)
+        case .string: NSColor(srgbRed: 1, green: 0.83, blue: 0.47, alpha: 1)
+        case .comment: NSColor(srgbRed: 0.5, green: 0.54, blue: 0.48, alpha: 1)
+        case .number: NSColor(srgbRed: 0.79, green: 0.65, blue: 1, alpha: 1)
+        case .tag: NSColor(srgbRed: 0.48, green: 0.82, blue: 1, alpha: 1)
+        }
+    }
+
     /// A card's soft shadow and its fill (a bigger shadow under the selected one).
-    private func fillCard(_ shape: NSBezierPath, selected: Bool, dark: Bool) {
+    private func fillCard(_ shape: NSBezierPath, selected: Bool, dark: Bool, fill: NSColor? = nil) {
         NSGraphicsContext.saveGraphicsState()
         let shadow = NSShadow()
         shadow.shadowBlurRadius = selected ? 16 : 9
         shadow.shadowOffset = NSSize(width: 0, height: 3) // this view is flipped: positive is down
         shadow.shadowColor = NSColor.black.withAlphaComponent(dark ? 0.45 : (selected ? 0.28 : 0.16))
         shadow.set()
-        Self.cardBackground(dark: dark).setFill()
+        (fill ?? Self.cardBackground(dark: dark)).setFill()
         shape.fill()
         NSGraphicsContext.restoreGraphicsState()
     }
@@ -298,7 +382,7 @@ final class CardsView: NSView, NSDraggingSource {
         drawBand(item, in: CGRect(x: r.minX, y: r.minY, width: r.width, height: Self.columnBand), dark: dark)
         let body = CGRect(x: r.minX + 12, y: r.minY + Self.columnBand + 7, width: r.width - 24, height: r.height - Self.columnBand - Self.columnFooter - 12)
         drawColumnBody(item, in: body)
-        drawFooter(item, index: i, in: CGRect(x: r.minX, y: r.maxY - Self.columnFooter, width: r.width, height: Self.columnFooter))
+        drawFooter(item, index: i, code: language(of: item), in: CGRect(x: r.minX, y: r.maxY - Self.columnFooter, width: r.width, height: Self.columnFooter))
         NSGraphicsContext.restoreGraphicsState()
         strokeCard(item, in: r, radius: 14, shape: shape, selected: isSelected, dark: dark)
     }
@@ -433,9 +517,9 @@ final class CardsView: NSView, NSDraggingSource {
 
     /// The band along the top: the app's colour (a pinboard's, for pinned items), the app's icon and the name given to the
     /// item or the app's, and the abbreviation of a snippet or how long ago.
-    private func drawBand(_ item: ClipItem, in r: CGRect, dark: Bool) {
+    private func drawBand(_ item: ClipItem, in r: CGRect, dark: Bool, wash: NSColor? = nil) {
         let pinned = pinColors[item.id] ?? boardColor
-        (pinned ?? AppIcons.tint(for: item.appID)).withAlphaComponent(dark ? 0.36 : 0.26).setFill()
+        (wash ?? (pinned ?? AppIcons.tint(for: item.appID)).withAlphaComponent(dark ? 0.36 : 0.26)).setFill()
         r.fill()
         var right = r.maxX - 12
         if pinned != nil, let trigger = item.trigger, !trigger.isEmpty {
@@ -487,15 +571,10 @@ final class CardsView: NSView, NSDraggingSource {
     private func drawLink(_ text: String, in r: CGRect) {
         let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines))
         let host = (url?.host ?? text).replacingOccurrences(of: "www.", with: "")
-        let badge = CGRect(x: r.minX, y: r.minY + 2, width: 26, height: 26)
-        NSColor.controlAccentColor.withAlphaComponent(0.16).setFill()
-        NSBezierPath(ovalIn: badge).fill()
-        if let link = NSImage(systemSymbolName: "link", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 12, weight: .bold)) {
-            symbol(link, in: badge, color: .controlAccentColor)
-        }
-        draw(host, in: CGRect(x: r.minX, y: r.minY + 36, width: r.width, height: 38), font: .systemFont(ofSize: 15, weight: .semibold), color: .labelColor, lines: 2)
+        // The card's LINK label says what it is, so the address starts at the top.
+        draw(host, in: CGRect(x: r.minX, y: r.minY + 2, width: r.width, height: 38), font: .systemFont(ofSize: 15, weight: .semibold), color: .labelColor, lines: 2)
         let rest = text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "https://", with: "").replacingOccurrences(of: "http://", with: "")
-        draw(rest, in: CGRect(x: r.minX, y: r.minY + 78, width: r.width, height: r.height - 78), font: .systemFont(ofSize: 11.5), color: .secondaryLabelColor)
+        draw(rest, in: CGRect(x: r.minX, y: r.minY + 44, width: r.width, height: r.height - 44), font: .systemFont(ofSize: 11.5), color: .secondaryLabelColor)
     }
 
     private func drawColor(_ text: String, in r: CGRect) {
@@ -511,6 +590,15 @@ final class CardsView: NSView, NSDraggingSource {
         let label = NSAttributedString(string: written.hasPrefix("#") ? written.uppercased() : written,
                                        attributes: [.font: NSFont.monospacedSystemFont(ofSize: written.count > 12 ? 13 : 17, weight: .semibold), .foregroundColor: ink])
         label.draw(at: CGPoint(x: r.midX - label.size().width / 2, y: r.midY - label.size().height / 2))
+    }
+
+    /// A colour card's writing: the hex in large type at the bottom, with its RGB and HSL forms under it.
+    private func drawColorNames(_ paint: ColorValue, in r: CGRect) {
+        let ink = NSColor.labelColor, soft = NSColor.secondaryLabelColor
+        let small = NSFont.monospacedSystemFont(ofSize: 11, weight: .medium)
+        draw(paint.string(.hsl), in: CGRect(x: r.minX, y: r.maxY - 16, width: r.width, height: 16), font: small, color: soft, lines: 1)
+        draw(paint.string(.rgb), in: CGRect(x: r.minX, y: r.maxY - 32, width: r.width, height: 16), font: small, color: soft, lines: 1)
+        draw(paint.hex, in: CGRect(x: r.minX, y: r.maxY - 66, width: r.width, height: 32), font: .systemFont(ofSize: 26, weight: .bold), color: ink, lines: 1)
     }
 
     private func drawImage(_ item: ClipItem, in r: CGRect) {
@@ -540,9 +628,12 @@ final class CardsView: NSView, NSDraggingSource {
         draw(names + more, in: CGRect(x: r.minX, y: r.minY + icon + 10, width: r.width, height: r.height - icon - 10), font: .systemFont(ofSize: 11.5), color: .labelColor, align: .center)
     }
 
-    private func drawFooter(_ item: ClipItem, index: Int, in r: CGRect) {
+    private func drawFooter(_ item: ClipItem, index: Int, code: CodeText.Language? = nil, in r: CGRect) {
         let meta: String
         switch item.kind {
+        case .text where code != nil:
+            let lines = (item.text ?? "").trimmingCharacters(in: .newlines).components(separatedBy: "\n").count
+            meta = "\(code?.title ?? "Code") · \(lines == 1 ? "1 line" : "\(lines) lines")"
         case .text: meta = (item.text?.count ?? 0) == 1 ? "1 character" : "\((item.text?.count ?? 0).formatted()) characters"
         case .link: meta = URL(string: (item.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines))?.scheme.map { $0.uppercased() } ?? "Link"
         case .color: meta = "Colour"

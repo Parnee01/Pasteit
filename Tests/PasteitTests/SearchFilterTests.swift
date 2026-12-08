@@ -290,3 +290,19 @@ private func item(_ text: String, app: String? = nil, ago: TimeInterval = 0, now
     #expect(!controller.narrowed)
     #expect(controller.selectedItem?.text == "meeting at nine")
 }
+
+@Test func theFilterMenuCountsEachKind() {
+    let items = [ClipItem.text("one", appID: nil, appName: nil), .text("two", appID: nil, appName: nil), .text("https://example.com", appID: nil, appName: nil),
+                 .text("#E8384F", appID: nil, appName: nil)]
+    let counts = SearchFilter.kindCounts(items)
+    let kinds = items.map(\.kind)
+    #expect(counts[.text] == kinds.filter { $0 == .text }.count)
+    #expect(counts.values.reduce(0, +) == items.count)
+    #expect(counts[.files] == nil)
+}
+
+@Test func aCardSaysWhatItIs() {
+    #expect(CardsView.kindName(.text, code: .swift) == "Swift")
+    #expect(CardsView.kindName(.text, code: nil) == "Text")
+    #expect(CardsView.kindName(.color, code: nil) == "Colour")
+}
