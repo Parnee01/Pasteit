@@ -168,7 +168,7 @@
 
   /* Compare */
   .tablewrap { overflow-x: auto; margin-top: 30px; border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
-  table.compare { width: 100%; border-collapse: collapse; font-size: 15.5px; min-width: 760px; }
+  table.compare { width: 100%; border-collapse: collapse; font-size: 15.5px; min-width: 900px; }
   .compare th, .compare td { padding: 14px 18px; text-align: left; vertical-align: top; }
   .compare tbody tr:nth-child(even) td:not(:nth-child(2)) { background: color-mix(in srgb, var(--panel) 65%, transparent); }
   .compare thead th { font-size: 14px; color: var(--muted); font-weight: 600; background: var(--panel); }
@@ -177,6 +177,9 @@
   .compare td:nth-child(2) { background: color-mix(in srgb, var(--sun) 12%, transparent); }
   .compare .yes { color: var(--sun-ink); font-weight: 700; }
   .compare .no { color: var(--muted); }
+  .vs-title { margin: 44px 0 14px; font-size: 21px; }
+  table.compare.vs { min-width: 560px; }
+  .vs td:first-child { width: 30%; }
   .fine { margin: 14px 4px 0; font-size: 13.5px; color: var(--muted); max-width: 70ch; }
 
   /* Privacy */
@@ -732,21 +735,36 @@
   <section class="block" id="compare" style="padding-top:20px">
     <div class="wrap">
       <h2>How it compares.</h2>
-      <p class="lead">Three well-known paid clipboard managers, read from their own pages.</p>
+      <p class="lead">Four well-known paid clipboard managers, read from their own pages.</p>
       <div class="tablewrap"><table class="compare">
-        <thead><tr><th></th><th>Pasteit</th><th>Paste</th><th>Pastebot 3</th><th>PastePal</th></tr></thead>
+        <thead><tr><th></th><th>Pasteit</th><th>Paste</th><th>Pastebot 3</th><th>PastePal</th><th>PeekPaste</th></tr></thead>
         <tbody>
-          <tr><td>Price</td><td class="yes">Free, open source</td><td>$2.49 a month or $29.99 a year; a lifetime plan too</td><td>$39 once with a year of updates, then $19 a year if you want more</td><td>$14.99 once</td></tr>
-          <tr><td>Runs on</td><td>Mac</td><td>Mac, iPhone, iPad</td><td>Mac</td><td>Mac, iPhone, iPad</td></tr>
-          <tr><td>Sync</td><td class="no">Not yet</td><td>iCloud</td><td>iCloud, between Macs</td><td>iCloud</td></tr>
-          <tr><td>Snippets typed by abbreviation</td><td class="yes">Yes</td><td class="no">Not listed</td><td class="no">Not listed</td><td class="no">Not listed</td></tr>
-          <tr><td>Paste Stack</td><td class="yes">Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-          <tr><td>Changes before pasting</td><td class="yes">39, with previews</td><td>Apple Intelligence writing tools</td><td>Stackable filters</td><td>50+ transforms</td></tr>
-          <tr><td>Text in pictures and on screen</td><td class="yes">Both</td><td>Text in pictures</td><td class="no">Not listed</td><td>Copy text from screen</td></tr>
-          <tr><td>Account or cloud needed</td><td class="yes">Neither</td><td>iCloud for sync</td><td>iCloud for sync</td><td>iCloud for sync</td></tr>
+          <tr><td>Price</td><td class="yes">Free, open source</td><td>$2.49 a month or $29.99 a year; a lifetime plan too</td><td>$39 once with a year of updates, then $19 a year if you want more</td><td>$14.99 once</td><td>$9.99 once, 7-day trial</td></tr>
+          <tr><td>Runs on</td><td>Mac</td><td>Mac, iPhone, iPad</td><td>Mac</td><td>Mac, iPhone, iPad</td><td>Mac (Apple silicon)</td></tr>
+          <tr><td>Sync</td><td class="no">Not yet</td><td>iCloud</td><td>iCloud, between Macs</td><td>iCloud</td><td>None</td></tr>
+          <tr><td>Snippets typed by abbreviation</td><td class="yes">Yes</td><td class="no">Not listed</td><td class="no">Not listed</td><td class="no">Not listed</td><td class="no">Not listed</td></tr>
+          <tr><td>Paste Stack</td><td class="yes">Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td class="no">Not listed</td></tr>
+          <tr><td>Changes before pasting</td><td class="yes">39, with previews</td><td>Apple Intelligence writing tools</td><td>Stackable filters</td><td>50+ transforms</td><td>Four: plain text, case, trim, URL encoding</td></tr>
+          <tr><td>Text in pictures and on screen</td><td class="yes">Both</td><td>Text in pictures</td><td class="no">Not listed</td><td>Copy text from screen</td><td>Text in pictures</td></tr>
+          <tr><td>Account or cloud needed</td><td class="yes">Neither</td><td>iCloud for sync</td><td>iCloud for sync</td><td>iCloud for sync</td><td>Neither; it fetches link previews</td></tr>
         </tbody>
       </table></div>
-      <p class="fine">Read from each product's own pages on 20 November 2026. “Not listed” means the page doesn't mention it, not that the app can't do it. Prices change; check before you decide. Paste, Pastebot and PastePal belong to their makers.</p>
+      <p class="fine">Read from each product's own pages on 20 November 2026, PeekPaste's on 8 December 2026. “Not listed” means the page doesn't mention it, not that the app can't do it. Prices change; check before you decide. Paste, Pastebot, PastePal and PeekPaste belong to their makers.</p>
+      <h3 class="vs-title">Pasteit and PeekPaste, side by side</h3>
+      <div class="tablewrap"><table class="compare vs">
+        <thead><tr><th></th><th>Pasteit</th><th>PeekPaste</th></tr></thead>
+        <tbody>
+          <tr><td>Price</td><td class="yes">Free, open source</td><td>$9.99 once</td></tr>
+          <tr><td>Opens from a screen edge</td><td class="yes">Yes, or a shortcut</td><td>Yes, or a shortcut</td></tr>
+          <tr><td>Coloured code, colour swatches</td><td class="yes">Yes</td><td>Yes</td></tr>
+          <tr><td>Filter by kind</td><td class="yes">Pills with counts, and a filter menu</td><td>Categories and filters</td></tr>
+          <tr><td>Passwords</td><td class="yes">Never kept</td><td>Kept but hidden on screen, or switched off</td></tr>
+          <tr><td>Link previews</td><td class="yes">None: Pasteit never goes online</td><td>Fetches a copied link's preview</td></tr>
+          <tr><td>Snippets, Paste Stack, copy text from the screen</td><td class="yes">Yes</td><td class="no">Not listed</td></tr>
+          <tr><td>Macs</td><td class="yes">Apple silicon and Intel, macOS 14 or later</td><td>Apple silicon, macOS 14 or later</td></tr>
+        </tbody>
+      </table></div>
+      <p class="fine">Read from PeekPaste's own page on 8 December 2026. “Not listed” means its page doesn't mention it.</p>
     </div>
   </section>
 

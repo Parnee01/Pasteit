@@ -55,7 +55,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     /// Everything on the page, in the words someone would search for.
     private var keywords: String {
         switch self {
-        case .general: "layout shelf side panel grid list preview compact look appearance opens at top bottom left right edge screen pointer hold wait login start startup"
+        case .general: "look theme colour color purple dusk classic dark light design layout shelf side panel grid list preview compact look appearance opens at top bottom left right edge screen pointer hold wait login start startup"
         case .shortcuts: "shortcut key keys hotkey keyboard " + ShortcutSlot.allCases.map(\.title).joined(separator: " ")
         case .snippets: "snippet abbreviation type typing expand expansion template signature reply new edit"
         case .privacy: "history keep copies items limit days week month year ever delete clear quit pictures words text search screen sharing recording hide never ignore apps app password secret"

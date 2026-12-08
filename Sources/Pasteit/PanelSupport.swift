@@ -170,9 +170,11 @@ extension NSWindow {
     func applySharingPreference() { setHiddenFromSharing(Prefs.hideFromSharing) }
 }
 
-/// A veil of the window's own colour. It is drawn by a view of its own because a view's own drawing is hidden by its subviews.
-private final class GlassVeil: NSView {
+/// A veil of the window's own colour, or of a look's colours (TrayLook.veil) from top to bottom. It is drawn by a view of its
+/// own because a view's own drawing is hidden by its subviews.
+final class GlassVeil: NSView {
     let alpha: CGFloat, radius: CGFloat
+    var colors: [NSColor]? { didSet { needsDisplay = true } }
 
     init(alpha: CGFloat, radius: CGFloat) {
         self.alpha = alpha
@@ -185,8 +187,10 @@ private final class GlassVeil: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil } // never in the way of the mouse
 
     override func draw(_ dirtyRect: NSRect) {
+        let shape = NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius)
+        if let colors, let gradient = NSGradient(colors: colors) { return gradient.draw(in: shape, angle: -90) } // top to bottom
         NSColor.windowBackgroundColor.withAlphaComponent(alpha).setFill()
-        NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).fill()
+        shape.fill()
     }
 }
 
@@ -196,7 +200,7 @@ private final class GlassVeil: NSView {
 /// same appearance as the text, so the two always contrast. `veil` is how strong it is (0 to 1).
 final class GlassBackground: NSView {
     let base: NSView
-    let veil: NSView
+    let veil: GlassVeil
 
     init(cornerRadius: CGFloat, veil strength: CGFloat) {
         if #available(macOS 26, *) {

@@ -127,6 +127,12 @@ final class PasteController: NSObject, NSSearchFieldDelegate {
             self?.select(i)
         }
         view.cards.onChoose = { [weak self] i, plain in self?.chooseCard(i, plain: plain, alone: plain) } // ⇧-double-click: this copy alone, as plain text
+        view.pills.onChoose = { [weak self] pill in
+            guard let self else { return }
+            var next = filter
+            next.kinds = KindPillsView.choosing(pill, now: filter.kinds)
+            setFilter(next)
+        }
         view.filterButton.target = self
         view.filterButton.action = #selector(filterButtonClicked)
         view.cards.onModifiedClick = { [weak self] i, held in
@@ -190,6 +196,7 @@ final class PasteController: NSObject, NSSearchFieldDelegate {
         guard let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) ?? NSScreen.main else { return }
         let area = screen.visibleFrame
         let chosen = Prefs.trayLayout
+        view.look = Prefs.trayLook
         apply(layout: chosen, atStart: Prefs.trayAtStart(for: chosen))
         let target = layout.frame(in: area, atStart: atStart, pointer: mouse)
         self.tab = tab
@@ -292,6 +299,9 @@ final class PasteController: NSObject, NSSearchFieldDelegate {
         view.tabs.entries = [TabsView.Entry(tab: .history, title: "History", color: nil, count: store.items.count)]
             + pinboards.boards.map { TabsView.Entry(tab: .board($0.id), title: $0.name, color: $0.color.color, count: $0.items.count) }
         view.tabs.selected = tab
+        view.pills.pills = KindPillsView.pills(of: places.flatMap(items(in:))) // counted before any filter, as the menu counts
+        view.pills.chosen = filter.kinds
+        view.needsLayout = true // the pills' width may have changed
         view.cards.boardColor = filter.places.isEmpty ? board?.color.color : nil // several lists: each card has its own colour
         view.cards.pinColors = Dictionary(pinboards.boards.flatMap { board in board.items.map { ($0.id, board.color.color) } }, uniquingKeysWith: { first, _ in first })
         view.cards.narrowed = narrowed

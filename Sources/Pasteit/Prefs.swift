@@ -14,6 +14,7 @@ enum Prefs {
     static let defaultStackHotKey = KeyCombo(key: kVK_ANSI_S, modifiers: controlKey | optionKey)
     static let trayLayoutKey = "trayLayout", shelfAtTopKey = "shelfAtTop", sideAtLeftKey = "sideAtLeft"
     static let edgeOpenKey = "edgeOpen", edgeKey = "edge", edgeWaitKey = "edgeWait"
+    static let trayLookKey = "trayLook"
     static let edgeWaits: [Double] = [0.2, 0.4, 0.8] // seconds held at the edge before the clipboard opens
     static let retentionChoices = [0, 1, 7, 30, 90, 365] // days; 0 is for ever
     static let limits = [100, 250, 500, 1000, 2500, 5000]
@@ -34,6 +35,9 @@ enum Prefs {
         default: return false
         }
     }
+
+    /// The tray's look: Classic unless another is chosen.
+    static var trayLook: TrayLook { defaults.string(forKey: trayLookKey).flatMap(TrayLook.init(rawValue:)) ?? .classic }
 
     /// "Open from a screen edge": off unless turned on; the right edge, after 0.4 s, unless another is chosen.
     static var edgeOpen: Bool { defaults.bool(forKey: edgeOpenKey) }

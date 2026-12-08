@@ -58,6 +58,7 @@ final class PasteView: NSView {
 
     let glass = makeGlass(cornerRadius: PasteView.cornerRadius)
     let tabs = TabsView()
+    let pills = KindPillsView()
     let search = NSSearchField()
     let filterButton = NSButton()
     let count = NSTextField(labelWithString: "")
@@ -67,6 +68,18 @@ final class PasteView: NSView {
     /// The big view of the selected copy (list layout only).
     let pane = PreviewView()
     private let divider = NSView()
+
+    /// The tray's colours (Settings › General › Look); set before it is shown.
+    var look: TrayLook = .classic {
+        didSet {
+            guard look != oldValue else { return }
+            appearance = look.appearance
+            glass.veil.colors = look.veil
+            cards.look = look
+            pills.accent = look.rowSelection
+            tabs.accent = look == .classic ? nil : look.accent
+        }
+    }
 
     /// How the tray is laid out; set before it is shown.
     var trayLayout: TrayLayout = .shelf {
@@ -87,6 +100,7 @@ final class PasteView: NSView {
         super.init(frame: frame)
         addSubview(glass)
         addSubview(tabs)
+        addSubview(pills)
         filterButton.isBordered = false
         filterButton.imagePosition = .imageOnly
         filterButton.toolTip = "Filters (⌘F)"
@@ -160,7 +174,12 @@ final class PasteView: NSView {
         // The funnel is 31 tall at y 11: its 17 pt symbol is 19 pt high, so it centres on a whole point (30 tall put it on a half).
         switch trayLayout {
         case .shelf, .grid:
-            tabs.frame = CGRect(x: Self.pad, y: 13, width: max(0, bounds.width - 2 * Self.pad - Self.searchWidth - Self.filterWidth - 22), height: TabsView.height)
+            // The pills sit just left of the funnel when the tabs still have all the room they want; otherwise they stay hidden.
+            let header = max(0, bounds.width - 2 * Self.pad - Self.searchWidth - Self.filterWidth - 22)
+            let pillsWidth = pills.fittingWidth, besideTabs: CGFloat = 20
+            pills.isHidden = pills.pills.count < 2 || header - pillsWidth - besideTabs < tabs.naturalWidth
+            tabs.frame = CGRect(x: Self.pad, y: 13, width: pills.isHidden ? header : header - pillsWidth - besideTabs, height: TabsView.height)
+            pills.frame = CGRect(x: Self.pad + header - pillsWidth, y: 14, width: pillsWidth, height: KindPillsView.height)
             filterButton.frame = CGRect(x: bounds.width - Self.pad - Self.searchWidth - Self.filterWidth - 6, y: 11, width: Self.filterWidth, height: 31)
             search.frame = CGRect(x: bounds.width - Self.pad - Self.searchWidth, y: 13, width: Self.searchWidth, height: 28)
             count.frame = CGRect(x: Self.pad, y: bounds.height - footer + 9, width: 190, height: 16)
@@ -171,6 +190,7 @@ final class PasteView: NSView {
                 scroll.frame = CGRect(x: 0, y: Self.headerHeight, width: bounds.width, height: max(0, bounds.height - Self.headerHeight - footer))
             }
         case .side:
+            pills.isHidden = true // narrow: the filter menu has the kinds
             let pad: CGFloat = 16
             tabs.frame = CGRect(x: pad, y: 14, width: bounds.width - 2 * pad, height: TabsView.height)
             search.frame = CGRect(x: pad, y: 52, width: bounds.width - 2 * pad - Self.filterWidth - 4, height: 30)
@@ -178,6 +198,7 @@ final class PasteView: NSView {
             count.frame = CGRect(x: pad, y: bounds.height - footer + 9, width: 90, height: 16)
             scroll.frame = CGRect(x: 0, y: 90, width: bounds.width, height: max(0, bounds.height - 90 - footer))
         case .list:
+            pills.isHidden = true
             let pad: CGFloat = 14, listWidth = Self.listWidth
             search.frame = CGRect(x: pad, y: 14, width: listWidth - 2 * pad - Self.filterWidth - 4, height: 32)
             filterButton.frame = CGRect(x: listWidth - pad - Self.filterWidth, y: 13, width: Self.filterWidth, height: 31)
@@ -187,6 +208,7 @@ final class PasteView: NSView {
             pane.frame = CGRect(x: listWidth, y: 0, width: max(0, bounds.width - listWidth), height: max(0, bounds.height - footer))
             divider.frame = CGRect(x: listWidth, y: 16, width: 1, height: max(0, bounds.height - footer - 32))
         case .compact:
+            pills.isHidden = true
             let pad: CGFloat = 12
             search.frame = CGRect(x: pad, y: 12, width: bounds.width - 2 * pad - Self.filterWidth - 4, height: 30)
             filterButton.frame = CGRect(x: bounds.width - pad - Self.filterWidth, y: 11, width: Self.filterWidth, height: 31)

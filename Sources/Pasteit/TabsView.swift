@@ -35,6 +35,8 @@ final class TabsView: NSView {
         }
     }
     var selected: TrayTab = .history { didSet { needsDisplay = true } }
+    /// The selected tab's colour, for a look that has its own; nil for the usual grey.
+    var accent: NSColor? { didSet { needsDisplay = true } }
     var onSelect: (TrayTab) -> Void = { _ in }
     var onAdd: () -> Void = {}
     /// A card was dropped on a pinboard's tab: its item's ID and the tab. True if that was taken.
@@ -70,12 +72,15 @@ final class TabsView: NSView {
     /// The tab's name, and its count in smaller, fainter type.
     private func label(of entry: Entry, ink: NSColor) -> NSAttributedString {
         let text = NSMutableAttributedString(string: entry.title, attributes: [.font: Self.font, .foregroundColor: ink])
-        if let count = entry.count {
+        if let count = entry.count, !dense { // a narrow tray needs the room for the names
             text.append(NSAttributedString(string: "  \(count.formatted())", attributes: [.font: Self.countFont, .foregroundColor: NSColor.tertiaryLabelColor,
                                                                                          .baselineOffset: 0.5]))
         }
         return text
     }
+
+    /// How wide the row is when no tab is squeezed: the tabs, their gaps and the plus.
+    var naturalWidth: CGFloat { entries.map(width(of:)).reduce(0, +) + 4 * CGFloat(entries.count) + Self.height }
 
     private func width(of entry: Entry) -> CGFloat {
         let text = ceil(label(of: entry, ink: .labelColor).size().width)
@@ -117,7 +122,7 @@ final class TabsView: NSView {
             let isSelected = entry.tab == selected, isDrop = i == dropTarget
             let shape = NSBezierPath(roundedRect: r, xRadius: r.height / 2, yRadius: r.height / 2)
             if isSelected {
-                NSColor.labelColor.withAlphaComponent(0.13).setFill()
+                (accent?.withAlphaComponent(0.32) ?? NSColor.labelColor.withAlphaComponent(0.13)).setFill()
                 shape.fill()
             } else if i == hovered || isDrop {
                 NSColor.labelColor.withAlphaComponent(0.07).setFill()

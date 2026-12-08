@@ -133,6 +133,14 @@ struct SettingsView: View {
         switch page {
         case .general:
             Section {
+                TrayLookPicker()
+            } header: {
+                Text("Look")
+            } footer: {
+                Text("The colours of the clipboard. It takes effect the next time you open it.").foregroundStyle(.secondary)
+            }
+
+            Section {
                 TrayLayoutPicker()
             } header: {
                 Text("Clipboard layout")
@@ -349,6 +357,62 @@ struct SettingsView: View {
 
     static func openAccessibilitySettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) }
+    }
+}
+
+/// Settings › General › Look: each look as a small picture of the tray, to pick one.
+struct TrayLookPicker: View {
+    @AppStorage(Prefs.trayLookKey) private var lookName = TrayLook.classic.rawValue
+
+    private var chosen: TrayLook { TrayLook(rawValue: lookName) ?? .classic }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                ForEach(TrayLook.allCases) { look in
+                    let selected = look == chosen
+                    Button { lookName = look.rawValue } label: {
+                        VStack(spacing: 6) {
+                            LookSample(look: look).frame(width: 132, height: 62)
+                            Text(look.title).font(.caption).fontWeight(selected ? .semibold : .regular)
+                        }
+                        .padding(6)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(selected ? Color.accentColor.opacity(0.13) : Color.clear))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Color.accentColor : Color.secondary.opacity(0.25), lineWidth: selected ? 2 : 1))
+                        .contentShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(look.title)
+                    .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
+                }
+            }
+            Text(chosen.note).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// A tiny tray in a look's colours: its glass, three cards and the selected one's ring.
+private struct LookSample: View {
+    let look: TrayLook
+
+    var body: some View {
+        Canvas { context, size in
+            let tray = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 10)
+            if let veil = look.veil {
+                context.fill(tray, with: .linearGradient(Gradient(colors: veil.map { Color(nsColor: $0.withAlphaComponent(1)) }), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+            } else {
+                context.fill(tray, with: .color(Color(nsColor: .windowBackgroundColor)))
+                context.stroke(tray, with: .color(.secondary.opacity(0.3)))
+            }
+            let dark = look.appearance != nil
+            let w = (size.width - 4 * 8) / 3, h = size.height - 20
+            for i in 0..<3 {
+                let card = Path(roundedRect: CGRect(x: 8 + CGFloat(i) * (w + 8), y: 10, width: w, height: h), cornerRadius: 5)
+                context.fill(card, with: .color(Color(nsColor: look.cardFill(dark: dark))))
+                context.stroke(card, with: .color(Color(nsColor: i == 1 ? look.accent : look.cardEdge(dark: dark))), lineWidth: i == 1 ? 2 : 1)
+            }
+        }
     }
 }
 

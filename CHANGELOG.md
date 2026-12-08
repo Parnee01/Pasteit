@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2: Dusk, filter pills and labels everywhere
+
+- **A new look, Dusk:** deep purple glass with frosted cards, a lilac selection and a lilac tab, dark at any time of day.
+  Choose it, or Classic (as before), in Settings › General › Look.
+- **Every layout shows what a copy is:** the side panel has the kind labels, the dark code cards and the full colour cards
+  too, and the list and the compact tray tag a line of code with its language.
+- **Filter pills:** the shelf and the grid show a row of pills beside the tabs, All and each kind there is, with how many.
+  A click shows only that kind; All, or the same pill again, shows everything. The filter menu still does the rest.
+
 ## 1.1: an easier Settings, a screen-edge trigger and new cards
 
 - **Settings is easier to find your way in:** six short pages in a sidebar (General, Shortcuts, Snippets, History & Privacy,

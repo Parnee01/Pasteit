@@ -119,3 +119,14 @@ import Testing
     controller.selectAgain(nil)
     #expect(controller.selectedItem?.text == "c")
 }
+
+@MainActor @Test func tabCountsGoWhereTheTrayIsNarrowSoTheNamesStayWhole() {
+    let tabs = TabsView(frame: NSRect(x: 0, y: 0, width: 330, height: TabsView.height))
+    let entries = [TabsView.Entry(tab: .history, title: "History", color: nil, count: 128),
+                   TabsView.Entry(tab: .board(UUID()), title: "Snippets", color: .systemBlue, count: 6)]
+    tabs.entries = entries
+    let wide = tabs.rects.map(\.width)
+    tabs.dense = true
+    let narrow = tabs.rects.map(\.width)
+    #expect(narrow[0] < wide[0]) // the count's room is given back
+}
